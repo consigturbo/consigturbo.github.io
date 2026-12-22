@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="07514ff272">
+<meta name="app-versao" content="043d060d2c">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -190,7 +190,7 @@ body.temsel .toast{bottom:92px}body.temsel main{padding-bottom:120px}
 @media(min-width:901px){.vinss .bar{flex-direction:row;flex-wrap:wrap;align-items:center}.vinss .bar>.row:first-child{flex:1 0 100%}.vinss #chips{flex:1 1 400px}.vinss .kpi{padding:10px 16px}.vinss .kpi>b{font-size:22px}}
 body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-width:1330px){.vinss #grid{overflow-x:auto}.vinss #grid>.lh,.vinss #grid>.c{min-width:1250px}}
 .vinss .c{align-items:start;padding-block:14px}.idl{display:block;font-size:12px;line-height:1.5;color:var(--mute)}.idl b{font-weight:600;color:var(--ink)}.mini{font-size:12px;line-height:1.5;color:var(--mute)}.mini b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
-.lbm{display:block;font-size:12px;line-height:1.4;color:var(--mute);margin-top:3px}.lbm b{color:#15803D;font-weight:600;white-space:nowrap}.pt+.pt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pt b{display:block;font-size:15px;color:#15803D}.pt span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
+.mus{display:block;width:fit-content;margin:6px 0 2px auto;padding:3px 8px;border-radius:6px;background:#FEF3D6;color:#7A4B00;font-size:12px;font-weight:600;line-height:1.35}.ost.av{background:#FEF3D6;color:#7A4B00}@media(max-width:900px){.mus{margin-left:0}}.lbm{display:block;font-size:12px;line-height:1.4;color:var(--mute);margin-top:3px}.lbm b{color:#15803D;font-weight:600;white-space:nowrap}.pt+.pt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pt b{display:block;font-size:15px;color:#15803D}.pt span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
 .tt{font-size:17px;font-weight:800;color:var(--acc);white-space:nowrap}.vinss .mi{max-width:none}.va{font-size:15px;font-weight:600}.vinss .c .btn.sm.ofban{width:100%}.c .tee .btn.sm{width:auto;padding:0 12px!important}.c .sp2+.ct{padding-left:12px}@media(max-width:900px){.c .sp2+.ct{padding-left:0}}.vinss .cpfb svg{margin-right:8px}.tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tup{border:0;background:none;padding:4px 0;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;color:#1D5FD0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.tee{display:flex;gap:6px;flex-wrap:wrap;width:100%}.ti{width:100%;height:36px;border:1.5px solid var(--acc);border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}.tmsg{flex-basis:100%;font-size:12px;color:var(--bad)}.tmsg:empty{display:none}@media(max-width:900px){.ti{height:44px;font-size:16px}.tup{min-height:44px;font-size:14px}.vinss .c .nm{flex-direction:column;align-items:flex-start;justify-content:flex-start}.vinss .c .snm{width:100%;flex:none}.vinss .c .acts{width:100%;flex-wrap:wrap}.vinss .c .acts .btn{flex:1 1 auto;justify-content:center}.vinss .c .ofban{flex:1 1 100%!important}}
 #dCli.inss{width:min(920px,96vw)}.fd>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--acc)}.fd>summary::before{content:'+';width:18px;font-weight:700}.fd[open]>summary::before{content:'−'}.fd{border-top:1px solid var(--line);flex:none}
 #dCli:not(.inss) .fd{border:0}#dCli:not(.inss) .fd>summary{display:none}#dCli.comof #cActs>.btn.wa{display:none}
@@ -460,14 +460,20 @@ const COLS={
 const CARTAO=false,semC=k=>CARTAO||!['mc','mb'].includes(k);
 // Total = melhor da margem atual + melhor do aumento de margem + melhor portabilidade de cada contrato
 const ehAum=x=>/aumento/i.test(x.tipo||''),melhor=a=>a.filter(x=>x.valor>0).sort((x,y)=>y.valor-x.valor)[0];
-const partes=o=>{if(!o)return{port:[],l:[]};const nv=(o.novo||[]).map(x=>({k:'novo',...x})),livre=melhor(nv.filter(x=>!ehAum(x))),aum=melhor(nv.filter(ehAum)),port=(o.port||[]).map(c=>{const x=melhor(c.ops);return x&&{k:'port',orig:c.orig,igual:x.parc===c.parc,...x}}).filter(Boolean);return{livre,aum,port,l:[...port,livre,aum].filter(Boolean)}};
+// Margem atual corrigida à mão (ex.: 0): a oferta que não cabe mais nela sai da conta em todo lugar
+const foraM=(r,x)=>x.k==='novo'&&!ehAum(x)&&r.margem!=null&&r.margem!==r.ofs?.empr&&x.parc>r.margem+.005;
+const partes=r=>{const o=r.ofs;if(!o)return{port:[],l:[]};const nv=(o.novo||[]).map(x=>({k:'novo',...x})).filter(x=>!foraM(r,x)),livre=melhor(nv.filter(x=>!ehAum(x))),aum=melhor(nv.filter(ehAum)),port=(o.port||[]).map(c=>{const x=melhor(c.ops);return x&&{k:'port',orig:c.orig,igual:x.parc===c.parc,...x}}).filter(Boolean);return{livre,aum,port,l:[...port,livre,aum].filter(Boolean)}};
 const soma=l=>l.reduce((a,x)=>a+Math.round(x.valor*100),0)/100;
 const libM=x=>x?`<span class="lbm">libera <b>${brl(x.valor)}</b><br>${esc(x.banco)}, ${x.prazo}x</span>`:'';
 COLS.ultima={l:'Última proposta',w:1.15,x:[],h:r=>`<div class="mini"><b>${r.data?fmtDate(r.data):'sem data'}</b>${[r.banco&&esc(r.banco),r.valor!=null&&'Recebeu '+brl(r.valor),r.parcela>0&&(r.prazo?r.prazo+'x de ':'Parcela ')+brl(r.parcela)].filter(Boolean).join('<br>')}</div>`};
-COLS.matual={l:'Margem atual',w:.95,n:1,x:[],h:r=>inpM('margem','Margem atual')(r)+(mostraOf(r)?libM(partes(r.ofs).livre):'')};
-COLS.maum={l:'Margem de aumento',w:1.12,n:1,x:[],h:r=>r.ofs?.aum!=null?`<span class="va">${brl(r.ofs.aum)}</span>${mostraOf(r)?libM(partes(r.ofs).aum):''}`:'—'};
-COLS.port={l:'Portabilidade',w:1.75,x:[],h:r=>{const p=partes(r.ofs).port;return p.map(x=>`<div class="pt"><b>${brl(x.valor)}</b><span>Portando com refinanciamento</span><span>${esc(x.orig||'Contrato atual')} para ${esc(x.banco)}, ${x.prazo}x de ${brl(x.parc)}</span></div>`).join('')||'<span class="note">sem oferta de portabilidade</span>'}};
-COLS.total={l:'Valor total somado',w:1.05,n:1,x:[],h:r=>`<span class="tt">${brl(soma(partes(r.ofs).l))}</span>`};
+// parcela da última proposta igual à margem: provavelmente já foi consumida (só avisa; quem zera é o usuário)
+const margemUsada=r=>r.margem>0&&r.parcela>0&&Math.abs(r.parcela-r.margem)<.005&&!/cancel|recus|reprov/i.test(r.situacao||'');
+const libA=r=>(margemUsada(r)?'<span class="mus">Margem pode já ter sido usada</span>':'')+libO(r);
+const libO=r=>{if(!mostraOf(r))return'';const v=partes(r).livre;return v?libM(v):(r.ofs.novo||[]).some(x=>foraM(r,{k:'novo',...x}))?'<span class="lbm">oferta fora do total</span>':''};
+COLS.matual={l:'Margem atual',w:.95,n:1,x:[],h:r=>inpM('margem','Margem atual')(r)+`<span class="lbx">${libA(r)}</span>`};
+COLS.maum={l:'Margem de aumento',w:1.12,n:1,x:[],h:r=>r.ofs?.aum!=null?`<span class="va">${brl(r.ofs.aum)}</span>${mostraOf(r)?libM(partes(r).aum):''}`:'—'};
+COLS.port={l:'Portabilidade',w:1.75,x:[],h:r=>{const p=partes(r).port;return p.map(x=>`<div class="pt"><b>${brl(x.valor)}</b><span>Portando com refinanciamento</span><span>${esc(x.orig||'Contrato atual')} para ${esc(x.banco)}, ${x.prazo}x de ${brl(x.parc)}</span></div>`).join('')||'<span class="note">sem oferta de portabilidade</span>'}};
+COLS.total={l:'Valor total somado',w:1.05,n:1,x:[],h:r=>`<span class="tt">${brl(soma(partes(r).l))}</span>`};
 const FIXOS=[{id:'inss',n:'INSS',c:['ultima','matual','maum','port','total'],x:['nb','esp','bloq','nasc'],fk:'banco',fl:'Todos os bancos',d:'aposentados e pensionistas'},{id:'clt',n:'CLT',c:[],fk:'banco',fl:'Todos os bancos',d:'trabalhadores com carteira assinada'}];
 let all=[],convs=[],tpls={},cfgOk=false,view={v:'geral',sub:'todos'},qg='';
 try{const w=JSON.parse(localStorage.getItem('cltView')||'null');if(w&&w.v)view={v:String(w.v),sub:String(w.sub||'todos')}}catch(e){}
@@ -493,7 +499,7 @@ const fmtDate=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 const showVal=v=>v instanceof Date?fmtDate(toDate(v)):String(v??'');
 const fill=(t,r)=>t.replace(/\{(\w+)\}/g,(m,k)=>({nome:r.nome,primeiro:(r.nome||'').split(' ')[0].replace(/^./,c=>c.toUpperCase()).replace(/(?<=.)./g,c=>c.toLowerCase()),valor:brl(r.valor),liberado:brl(r.liberado),margem:brl(r.margem),parcela:brl(r.parcela),prazo:r.prazo?r.prazo+'x':'',banco:r.banco||'',empresa:r.empresa||''})[k]??m);
 // INSS simulado: a mensagem já diz qual é a oferta (novo ou portabilidade), a não ser que haja texto próprio salvo
-const msgOf=r=>{const l=isInss(r)&&!tpls.inss?partes(r.ofs).l:[];return l.length>1?totMsg(r,l):l.length?ofMsg(r,l[0]):fill(tplOf(r),r)};
+const msgOf=r=>{const l=isInss(r)&&!tpls.inss?partes(r).l:[];return l.length>1?totMsg(r,l):l.length?ofMsg(r,l[0]):fill(tplOf(r),r)};
 const waLink=r=>`https://wa.me/55${r.tel}?text=${encodeURIComponent(msgOf(r))}`;
 
 /* ---------- render ---------- */
@@ -639,7 +645,7 @@ async function aplicaInss(r,txt){
     if(nkey(p.nome).length>=5&&nkey(r.nome).length>=5&&nkey(p.nome)!==nkey(r.nome))r.ofs.aviso=p.nome;
     const b=ofLista(r.ofs)[0];
     if(p.empr!=null)r.margem=p.empr;if(p.rmc!=null)r.mc=p.rmc;if(p.rcc!=null)r.mb=p.rcc;if(!r.nb&&p.nb)r.nb=p.nb;if(!r.esp&&p.esp)r.esp=p.esp;
-    if(viu){r.liberado=b?soma(partes(r.ofs).l):null;r.semOferta=!b}
+    if(viu){r.liberado=b?soma(partes(r).l):null;r.semOferta=!b}
     r.tg={txt:'',em:now()};
   }
   await save(r);return p;
@@ -668,20 +674,22 @@ const salvaTel=async r=>{const t=phone(telEd.v);if(!t){telEd.m='Digite o DDD e o
   const antes=l.map(x=>({tel:x.tel,tel2:x.tel2,tels:x.tels,telEm:x.telEm}));
   l.forEach(x=>{x.tels=[...new Set([t,x.tel,x.tel2,...(x.tels||[])].filter(Boolean))].slice(0,12);x.tel=t;x.tel2=x.tels[1]||'';x.telEm=now()});
   try{await Promise.all(l.map(save));telEd=null;render();toast('Telefone atualizado: '+fmtTel(t))}catch(x){l.forEach((y,i)=>Object.assign(y,antes[i]));if(telEd){telEd.m='Não salvou: '+(x?.message||x);render()}}};
-const acoes=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a>`:''}${mostraOf(r)?'<button class="btn sm ofv" type="button" data-act="of">Ver ofertas</button><button class="btn sm ofban" type="button" data-act="ban">Gerar banner</button>':''}</span>`;
+const acoes=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a>`:''}${mostraOf(r)?'<button class="btn sm ofv" type="button" data-act="of">Ver ofertas</button>'+(partes(r).l.length?'<button class="btn sm ofban" type="button" data-act="ban">Gerar banner</button>':''):''}</span>`;
 function drawOf(r){
   const E=$('cOf');E.hidden=!isInss(r);$('dCli').classList.toggle('comof',isInss(r)&&ofLista(r.ofs).length>0);if(E.hidden)return;
   const o=r.ofs,l=ofLista(o),b=l[0],s=sims[r.id],at=simAtiva(r);
-  const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${ofWa(r,x)}</div>`;
+  const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${foraM(r,x)?'<small>Fora do total: não cabe na margem atual de '+brl(r.margem)+'</small>':ofWa(r,x)}</div>`;
   let h=`<div class="oh"><b>Ofertas</b><span class="row">${o?`<span class="note">Simulado em ${fmtDate(o.em.slice(0,10))} às ${esc(o.em.slice(11))}</span>`:''}${at?(s.st==='pendente'?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):podeSim()&&cpf11(r.cpf)?`<button class="btn sm${o?'':' p'}" type="button" data-of="sim">${o||s?'Simular de novo':'Simular ofertas'}</button>`:''}</span></div>`;
   if(at)h+=`<div class="ost" role="status">${s.st==='rodando'?'O robô está simulando este cliente no Telegram. As ofertas aparecem aqui sozinhas, em um ou dois minutos.':!roboOn()?'Pedido guardado. O robô está desligado: abra o INICIAR-OFERTAS no seu computador e ele começa por este pedido.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`;
   if(s?.st==='erro')h+=`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`;
   if(o?.aviso)h+=`<div class="ost bad">Atenção: o bot respondeu com o nome ${esc(o.aviso)}, diferente do cadastro. Confira o CPF antes de ofertar.</div>`;
-  const pl=partes(o).l;
-  if(b)h+=`<div class="obest"><div><span>${pl.length>1?'Valor total somado':'Valor liberado'}</span><strong>${brl(soma(pl))}</strong><span>${pl.map(x=>`${x.k==='port'?'Portabilidade':ehAum(x)?'Aumento de margem':'Margem atual'} ${brl(x.valor)}`).join(' + ')}</span></div><span class="row"><button class="btn cl" type="button" data-of="banner">Gerar banner</button>${r.tel?`<a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-a="1">${IWA}Mandar no WhatsApp</a>`:''}</span></div>`;
+  const pl=partes(r).l;
+  if(o&&margemUsada(r))h+=`<div class="ost av">A margem atual de ${brl(r.margem)} pode já ter sido usada: é igual à parcela da última proposta${r.data?', de '+fmtDate(r.data):''}. Se for o caso, digite 0 na Margem atual, na lista.</div>`;
+  if(b&&!pl.length)h+='<div class="ost">Com a margem atual corrigida, não sobrou oferta para este cliente.</div>';
+  else if(b)h+=`<div class="obest"><div><span>${pl.length>1?'Valor total somado':'Valor liberado'}</span><strong>${brl(soma(pl))}</strong><span>${pl.map(x=>`${x.k==='port'?'Portabilidade':ehAum(x)?'Aumento de margem':'Margem atual'} ${brl(x.valor)}`).join(' + ')}</span></div><span class="row"><button class="btn cl" type="button" data-of="banner">Gerar banner</button>${r.tel?`<a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-a="1">${IWA}Mandar no WhatsApp</a>`:''}</span></div>`;
   else if(o&&r.semOferta)h+='<div class="ost">Nenhum banco trouxe oferta para este cliente nessa consulta.</div>';
   if(o){
-    const f=[['Renda',o.renda],['Margem empréstimo',o.empr],['Aumento de margem',o.aum],...(CARTAO?[['Cartão RMC',o.rmc],['Cartão RCC',o.rcc]]:[])].filter(x=>x[1]!=null);
+    const f=[['Renda',o.renda],[r.margem!=null&&r.margem!==o.empr?'Margem atual (corrigida)':'Margem empréstimo',r.margem!=null?r.margem:o.empr],['Aumento de margem',o.aum],...(CARTAO?[['Cartão RMC',o.rmc],['Cartão RCC',o.rcc]]:[])].filter(x=>x[1]!=null);
     if(f.length)h+=`<div class="ofac">${f.map(([k,v])=>`<div><span>${k}</span><b>${brl(v)}</b></div>`).join('')}</div>`;
     const nv=l.filter(x=>x.k==='novo'),ps=(o.port||[]).filter(c=>c.ops.length);
     const hN=nv.length?`<div class="osec"><h3>Empréstimo novo</h3><div class="ocard">${nv.map(x=>row(x,`<b>${esc(x.banco)}</b>, ${esc(x.tipo.toLowerCase())}, ${x.car?`carência de ${x.car} dias`:'sem carência'}`)).join('')}</div></div>`:'';
@@ -731,7 +739,7 @@ let ban=null,banImg=null;
 const banSel=()=>ban.g.filter(g=>g.sel!=null).map(g=>g.ops[g.sel]);
 const maiorI=a=>a.reduce((m,x,i)=>x.valor>0&&(m==null||x.valor>a[m].valor)?i:m,null);
 async function abreBanner(r){
-  const o=r.ofs,nv=(o.novo||[]).map(x=>({k:'novo',...x}));
+  const o=r.ofs,nv=(o.novo||[]).map(x=>({k:'novo',...x})).filter(x=>!foraM(r,x));
   const g=[...(o.port||[]).map(c=>({t:`Portabilidade do ${c.orig||'contrato'}, parcela de ${brl(c.parc)}`,ops:c.ops.map(x=>({k:'port',orig:c.orig,igual:x.parc===c.parc,...x}))})),{t:'Empréstimo com a margem atual',ops:nv.filter(x=>!ehAum(x))},{t:'Empréstimo com o aumento de margem',ops:nv.filter(ehAum)}].filter(x=>x.ops.length);
   g.forEach(x=>x.sel=maiorI(x.ops));ban={r,ofs:o,g};
   $('banOp').innerHTML=g.map((x,k)=>`<fieldset><legend>${esc(x.t)}</legend>${x.ops.map((y,i)=>`<label><input type="radio" name="b${k}" value="${i}"${i===x.sel?' checked':''}><span><b>${brl(y.valor)}</b> no ${esc(y.banco)}<small>${y.prazo}x de ${brl(y.parc)}${y.k==='novo'?`, ${y.car?`carência de ${y.car} dias`:'sem carência'}`:''}</small></span></label>`).join('')}<label><input type="radio" name="b${k}" value=""${x.sel==null?' checked':''}><span>Não incluir</span></label></fieldset>`).join('');
@@ -810,7 +818,7 @@ setInterval(olhaVersao,300000);document.addEventListener('visibilitychange',olha
 $('bSair').onclick=async()=>{await SB.auth.signOut();location.reload()};
 
 /* ---------- storage ---------- */
-const fix=r=>{if(r.conv==='inss'&&r.ofs){const t=soma(partes(r.ofs).l);if(t)r.liberado=t}const w=r.raw||{};if(!r.data)r.data=toDate(w['DATA CADASTRO']||w['DATA DIGITACAO']||w['DATA PROPOSTA']||'');if(!r.tel)r.tel=phone(w['CELULAR CLIENTE']||w['CELULAR']||w['TELEFONE']||'');else if(r.tel.length<10)r.tel='';if(/FINANCEIRA/.test(Object.keys(w).join())&&w['FINANCEIRA']&&/^\d+$/.test(r.banco||''))r.banco=w['FINANCEIRA'];return r};
+const fix=r=>{if(r.conv==='inss'&&ofLista(r.ofs).length)r.liberado=soma(partes(r).l)||null;const w=r.raw||{};if(!r.data)r.data=toDate(w['DATA CADASTRO']||w['DATA DIGITACAO']||w['DATA PROPOSTA']||'');if(!r.tel)r.tel=phone(w['CELULAR CLIENTE']||w['CELULAR']||w['TELEFONE']||'');else if(r.tel.length<10)r.tel='';if(/FINANCEIRA/.test(Object.keys(w).join())&&w['FINANCEIRA']&&/^\d+$/.test(r.banco||''))r.banco=w['FINANCEIRA'];return r};
 const save=async r=>{if(demo||!db)return;const{id,...d}=r;await db.doc('clientes/'+id).set(JSON.parse(JSON.stringify(d)))};
 const del=async id=>{if(demo||!db)return;await db.doc('clientes/'+id).delete()};
 (async()=>{
@@ -1085,7 +1093,11 @@ $('grid').addEventListener('input',e=>{if(telEd&&e.target.classList.contains('ti
 $('grid').addEventListener('keydown',e=>{if(!telEd||!e.target.classList.contains('ti'))return;if(e.key==='Enter'){e.preventDefault();const r=rows.find(x=>x.id===telEd.id);if(r)salvaTel(r)}else if(e.key==='Escape'){telEd=null;render()}});
 $('grid').addEventListener('change',e=>{
   const i=e.target.closest('.mi');if(!i)return;const r=rows.find(x=>x.id===i.closest('.c').dataset.id);if(!r)return;
-  const v=num(i.value);r[i.dataset.f]=v;i.value=v!=null?nf(v):'';save(r).then(()=>toast(i.dataset.f==='liberado'?'Valor liberado salvo':'Margem salva')).catch(x=>toast('Falhou ao salvar: '+(x?.message||x)));
+  const v=num(i.value);r[i.dataset.f]=v;i.value=v!=null?nf(v):'';
+  const tot=i.dataset.f==='margem'&&isInss(r)&&mostraOf(r);
+  if(i.dataset.f==='margem'&&isInss(r)&&!tot){const l=i.closest('.c').querySelector('.lbx');if(l)l.innerHTML=libA(r)}
+  if(tot){fix(r);const c=i.closest('.c'),t=c.querySelector('.tt'),l=c.querySelector('.lbx');if(t)t.textContent=brl(r.liberado||0);if(l)l.innerHTML=libA(r);const w=c.querySelector('[data-act=wa]');if(w)w.href=waLink(r)}
+  save(r).then(()=>toast(tot?'Margem salva. Total: '+brl(r.liberado||0):i.dataset.f==='liberado'?'Valor liberado salvo':'Margem salva')).catch(x=>toast('Falhou ao salvar: '+(x?.message||x)));
 });
 $('grid').addEventListener('paste',e=>{const i=e.target.closest?.('.mi');if(!i)return;const t=e.clipboardData?.getData('text')||'';if(cid()==='clt'&&/[a-zà-ú]{3}/i.test(t)){e.preventDefault();e.stopPropagation();const r=rows.find(x=>x.id===i.closest('.c').dataset.id);openTg(r).then(()=>{$('tgTxt').value=t;$('tgTxt').dispatchEvent(new Event('input'))})}},true);
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mi')){e.preventDefault();const all=[...$('grid').querySelectorAll('.mi[data-f="'+e.target.dataset.f+'"]')];e.target.blur();all[all.indexOf(e.target)+1]?.focus()}});
