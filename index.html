@@ -464,7 +464,7 @@ function geral(){
   <section class="grid"><div class="cv h"><span>Convênio</span><span>Clientes</span><span>Margem positiva</span><span>Valor aprox. a liberar</span><span>Trabalhados</span><span>Retornar</span><span></span></div>${L.map(x=>`<div class="cv"><b>${esc(x.c.n)}</b><span>${nfi(x.a.length)}<span class="fl2"> clientes</span></span><span>${brl(x.mg)}<span class="fl2"> de margem</span></span><div class="vb"><i${x.lib?'':' data-z'} style="width:${x.lib/mx*55}%"></i><strong>${brl(x.lib)}</strong><span class="fl2">a liberar</span></div><span>${pc(x.tr,x.a.length)}<span class="fl2"> trabalhados</span></span><span>${nfi(x.rt)}<span class="fl2"> para retornar</span></span><button class="btn sm" type="button" data-ir="${esc(x.c.id)}" aria-label="Abrir ${esc(x.c.n)}">Abrir</button></div>`).join('')}</section>
   <div class="duo"><section class="grid" id="gL">${geralLista()}</section><section class="grid"><div class="ph"><h2>Clientes em mais de um convênio</h2><p class="sub">Mesmo CPF, nova chance de venda</p></div>${m.slice(0,8).map(g=>`<div class="li"><div><button class="lk" type="button" data-cli="${esc(g[0].id)}">${esc(g[0].nome||'Sem nome')}</button><div class="row">${[...new Set(g.map(cvOf))].map(c=>`<span class="tag">${esc(cvGet(c).n)}</span>`).join('')}</div></div></div>`).join('')||'<p class="note" style="padding:18px;margin:0">Quando o mesmo CPF estiver em dois convênios, ele aparece aqui.</p>'}</section></div>`;
 }
-let vinc={};
+let vinc={},falhou=false;
 function render(){
   if(!['geral','gov'].includes(view.v)&&!CV().some(c=>c.id===view.v&&!c.g)&&(cfgOk||demo))view={v:'geral',sub:'todos'};
   if(view.v==='gov'&&view.sub!=='todos'&&cfgOk&&!isGov(view.sub))view.sub='todos';
@@ -473,6 +473,7 @@ function render(){
   $('tit').textContent=G?'Visão geral':cf.n;$('qg').hidden=!G||!all.length;$('geral').hidden=!G;$('tools').hidden=!id;$('bTg').hidden=id!=='clt';
   $('subs').hidden=view.v!=='gov'||!convs.some(c=>c.g);
   $('subs').innerHTML=`<button type="button" data-sub="todos" aria-pressed="${todos}">Todos <em>${nfi(deV('gov').length)}</em></button>`+convs.filter(c=>c.g).map(c=>`<button type="button" data-sub="${esc(c.id)}" aria-pressed="${view.sub===c.id}">${esc(c.n)} <em>${nfi(deV('gov',c.id).length)}</em></button>`).join('')+'<button class="add" type="button" data-novo>+ Novo governo</button>';
+  if(db&&!ready&&!demo&&!falhou){['emptyBox','kpis','bar','foot','bMore','geral','subs','grid','tools'].forEach(i=>$(i).hidden=true);$('qg').hidden=true;$('nav').querySelectorAll('em').forEach(e=>e.remove());$('sub').textContent=(typeof carga==='string'&&carga)||'Carregando a base…';return}
   if(G){geral();$('sub').textContent='Todos os convênios lado a lado.';['emptyBox','kpis','bar','foot','bMore'].forEach(i=>$(i).hidden=true);$('demoNote').hidden=!demo;$('grid').innerHTML='';$('grid').hidden=true;return}
   $('grid').hidden=!rows.length;
   $('eT').textContent=todos?(convs.some(c=>c.g)?'Escolha um governo acima':'Crie o primeiro governo'):id==='clt'?'Arraste a planilha aqui':`Arraste aqui a planilha: ${cf.n}`;
@@ -534,7 +535,14 @@ const ITEL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="
 const SB=window.supabase.createClient('https://wfpjomzlridvuvlagnip.supabase.co','sb_publishable_pX9C8V3eWxaF1oJiByqtfA_0Jx5pHes',{auth:{persistSession:true,autoRefreshToken:true}});
 const T=c=>c==='clientes'?'clt_clientes':'clt_config';
 let snapCb=null,reloadT=null;
-const loadAll=async()=>{let a=[],from=0;for(;;){const{data,error}=await SB.from('clt_clientes').select('id,data').order('id').range(from,from+999);if(error)throw error;a=a.concat(data);if(data.length<1000)break;from+=1000}return a};
+let carga='';
+const loadAll=async()=>{const{count,error}=await SB.from('clt_clientes').select('id',{count:'exact',head:true});if(error)throw error;
+  const pag=Math.max(1,Math.ceil((count||0)/1000)),parts=[];let i=0,n=0;
+  const passo=()=>{if(ready)return;carga=`Carregando a base: ${n.toLocaleString('pt-BR')} de ${(count||0).toLocaleString('pt-BR')} clientes…`;$('sub').textContent=carga};
+  const pega=async k=>{for(let t=0;;t++){const{data,error}=await SB.from('clt_clientes').select('id,data').order('id').range(k*1000,k*1000+999);if(!error)return data;if(t>=2)throw error;await new Promise(r=>setTimeout(r,800))}};
+  passo();await Promise.all(Array.from({length:6},async()=>{while(i<pag){const k=i++;parts[k]=await pega(k);n+=parts[k].length;passo()}}));
+  for(let k=pag;parts[k-1]?.length===1000;k++)parts[k]=await pega(k);
+  return[...new Map(parts.flat().map(x=>[x.id,x])).values()]};
 const mkSnap=a=>({docs:a.map(x=>({id:x.id,data:()=>x.data})),metadata:{fromCache:false}});
 const reloadSoon=()=>{clearTimeout(reloadT);reloadT=setTimeout(()=>{if(snapCb)loadAll().then(a=>snapCb(mkSnap(a))).catch(()=>{})},1500)};
 const sbDb={
@@ -572,7 +580,7 @@ const del=async id=>{if(demo||!db)return;await db.doc('clientes/'+id).delete()};
       clearTimeout(timer);ready=true;$('dbState').textContent='Sua base fica salva com segurança e só você vê.';
       if(demo)return;
       all=snap.docs.map(d=>fix({...d.data(),id:d.id}));rows=deV(view.v,view.sub);if(!document.activeElement?.classList.contains('mi'))render();
-    },e=>{clearTimeout(timer);$('dbState').textContent='Não consegui ler a base salva: '+(e?.message||e)});
+    },e=>{clearTimeout(timer);falhou=true;render();$('sub').textContent='Não consegui carregar a base. Recarregue a página.';$('dbState').textContent='Não consegui ler a base salva: '+(e?.message||e)});
     db.doc('config/geral').get().then(s=>{const g=s.exists?s.data():{};if(g.tpl)tpl=marca(g.tpl);tpls=g.tpls||{};convs=Array.isArray(g.convs)?g.convs:[];cfgOk=true;render()}).catch(()=>toast('Não consegui carregar os convênios. Recarregue a página.'));
   }catch(e){clearTimeout(timer);$('dbState').textContent='Armazenamento indisponível: '+(e?.message||e)}
 })();
