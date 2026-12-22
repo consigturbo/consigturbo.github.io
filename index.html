@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="0e3651e0ae">
+<meta name="app-versao" content="f9b2227ec9">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -189,6 +189,7 @@ body.temsel .toast{bottom:92px}body.temsel main{padding-bottom:120px}
 .c.li2 .acts{flex-wrap:wrap}.cpf .tel{display:block;margin-top:2px}
 @media(min-width:901px){.vinss .bar{flex-direction:row;flex-wrap:wrap;align-items:center}.vinss .bar>.row:first-child{flex:1 0 100%}.vinss #chips{flex:1 1 400px}.vinss .kpi{padding:10px 16px}.vinss .kpi>b{font-size:22px}}
 body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-width:1330px){.vinss #grid{overflow-x:auto}.vinss #grid>.lh,.vinss #grid>.c{min-width:1250px}}
+.bens{display:flex;flex-direction:column;gap:4px;margin-top:8px;width:100%}.bens>span{font-size:12px;color:var(--mute)}.bens button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer}.bens button b{font-weight:600;flex:1 1 0;min-width:0;overflow-wrap:anywhere}.bens button em{font-style:normal;white-space:nowrap;flex:none;color:var(--mute)}.bens button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.bens button[aria-pressed=true] em,.bens button[aria-pressed=true] small{color:#DCE6F7}.bens button:focus-visible{outline:2px solid #1D5FD0;outline-offset:2px}.bens.g{flex-direction:row;flex-wrap:wrap;margin:10px 0 12px;gap:8px}.bens.g>span{flex-basis:100%;font-size:13px}.bens.g button{flex:1 1 220px;width:auto;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;font-size:14px}.bens.g button b,.bens.g button em{flex:none}.bens.g small{font-size:12px;color:var(--mute)}.bens.g em{font-size:16px;font-weight:700}@media(max-width:900px){.bens button{min-height:44px;font-size:14px}}
 .vinss .c{align-items:start;padding-block:14px}.idl{display:block;font-size:12px;line-height:1.5;color:var(--mute)}.idl b{font-weight:600;color:var(--ink)}.nbl,.nbl b{white-space:nowrap}.mini{font-size:12px;line-height:1.5;color:var(--mute)}.mini b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
 .mus{display:block;width:fit-content;margin:6px 0 2px auto;padding:3px 8px;border-radius:6px;background:#FEF3D6;color:#7A4B00;font-size:12px;font-weight:600;line-height:1.35}.ost.av{background:#FEF3D6;color:#7A4B00}@media(max-width:900px){.mus{margin-left:0}}.lbm{display:block;font-size:12px;line-height:1.4;color:var(--mute);margin-top:3px}.lbm b{color:#15803D;font-weight:600;white-space:nowrap}.pt+.pt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pt b{display:block;font-size:15px;color:#15803D}.pt span{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
 .tt{font-size:17px;font-weight:800;color:var(--acc);white-space:nowrap}.vinss .mi{max-width:none}.va{font-size:15px;font-weight:600}.vinss .c .btn.sm.ofban{width:100%}.c .tee .btn.sm{width:auto;padding:0 12px!important}.c .sp2+.ct{padding-left:12px}@media(max-width:900px){.c .sp2+.ct{padding-left:0}}.vinss .cpfb svg{margin-right:8px}.tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tup{border:0;background:none;padding:4px 0;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;color:#1D5FD0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.tee{display:flex;gap:6px;flex-wrap:wrap;width:100%}.ti{width:100%;height:36px;border:1.5px solid var(--acc);border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}.tmsg{flex-basis:100%;font-size:12px;color:var(--bad)}.tmsg:empty{display:none}@media(max-width:900px){.ti{height:44px;font-size:16px}.tup{min-height:44px;font-size:14px}.vinss .c .nm{flex-direction:column;align-items:flex-start;justify-content:flex-start}.vinss .c .snm{width:100%;flex:none}.vinss .c .acts{width:100%;flex-wrap:wrap}.vinss .c .acts .btn{flex:1 1 auto;justify-content:center}.vinss .c .ofban{flex:1 1 100%!important}}
@@ -317,7 +318,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
   <div class="df"><button class="btn sm del" type="button" id="cDel">Remover cliente</button><button class="btn p" type="button" id="cSave">Salvar</button></div>
 </dialog>
 
-<dialog id="dBan" aria-labelledby="banT"><div class="dh"><div><h2 id="banT">Banner do cliente</h2><p class="sub">Escolha o que entra. A imagem muda na hora.</p></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
+<dialog id="dBan" aria-labelledby="banT"><div class="dh"><div><h2 id="banT">Banner do cliente</h2><p class="sub" id="banB"></p><p class="sub">Escolha o que entra. A imagem muda na hora.</p></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
 <div class="db"><div class="bcols"><div id="banOp"></div><div><canvas id="banCv" width="1080" height="1350" role="img" aria-label="Prévia do banner"></canvas></div></div></div>
 <div class="df"><button class="btn" type="button" id="banDown">Baixar</button><button class="btn" type="button" id="banShare" hidden>Compartilhar</button><button class="btn p" type="button" id="banCopy">Copiar imagem</button><a class="btn wa" id="banWa" target="_blank" rel="noopener">Abrir WhatsApp</a></div></dialog>
 
@@ -555,9 +556,9 @@ const sel=new Set(),SALL='<label class="sel"><input type="checkbox" id="selAll" 
 const txtC=new WeakMap(),txtDe=r=>{const t=[r.nome,r.empresa,r.banco,r.org,r.esp].filter(Boolean).join(' '),c=txtC.get(r);if(c&&c[0]===t)return c[1];const n=norm(t);txtC.set(r,[t,n]);return n};
 function filtered(rows=deV(view.v,view.sub)){
   const q=norm(flt.q),qd=flt.q.replace(/\D/g,'');
-  let l=rows.filter(r=>(!flt.tel||temTel(r))&&(!flt.st||(r.st||'novo')===flt.st)&&(!flt.banco||r[cid()?cvGet(cid()).fk:'vinc']===flt.banco)&&(!q||txtDe(r).includes(q)||(qd.length>=3&&[r.cpf,r.tel,r.tel2,r.nb,r.mat].some(x=>String(x||'').replace(/\D/g,'').includes(qd)))));
+  let l=rows.filter(r=>(!flt.tel||temTel(r))&&(!flt.st||(r.st||'novo')===flt.st)&&(!flt.banco||r[cid()?cvGet(cid()).fk:'vinc']===flt.banco)&&(!q||txtDe(r).includes(q)||(qd.length>=3&&[r.cpf,r.tel,r.tel2,r.nb,r.mat,...(r.bens||[]).map(b=>b.nb)].some(x=>String(x||'').replace(/\D/g,'').includes(qd)))));
   const o=flt.ord;
-  l.sort(o==='nome'?(a,b)=>(a.nome||'').localeCompare(b.nome||''):o==='data'?(a,b)=>(b.data||'').localeCompare(a.data||''):o==='contato'?(a,b)=>(a.ult||'').localeCompare(b.ult||''):o==='margem'?(a,b)=>(b.margem||0)-(a.margem||0):o==='liberado'?(a,b)=>(b.liberado||0)-(a.liberado||0)||(b.margem||0)-(a.margem||0)||(b.data||'').localeCompare(a.data||''):(a,b)=>(b.valor||0)-(a.valor||0));
+  l.sort(o==='nome'?(a,b)=>(a.nome||'').localeCompare(b.nome||''):o==='data'?(a,b)=>(b.data||'').localeCompare(a.data||''):o==='contato'?(a,b)=>(a.ult||'').localeCompare(b.ult||''):o==='margem'?(a,b)=>(b.margem||0)-(a.margem||0):o==='liberado'?(a,b)=>libDe(b)-libDe(a)||(b.margem||0)-(a.margem||0)||(b.data||'').localeCompare(a.data||''):(a,b)=>(b.valor||0)-(a.valor||0));
   return l;
 }
 const irPara=(v,sub='todos')=>{sel.clear();mostraSel();view={v,sub};flt.q='';flt.st='';flt.banco='';qg='';shown=60;$('q').value='';$('qg').value='';setPasteFor(null);try{localStorage.setItem('cltView',JSON.stringify(view))}catch(e){}keep();render();scrollTo(0,0)};
@@ -572,7 +573,7 @@ function geralLista(){
   return`<div class="ph"><h2>${t}</h2><p class="sub">${p}</p></div>`+(l.map(liG).join('')||`<p class="note" style="padding:18px;margin:0">${q?(bq.st==='indo'?'Procurando na base inteira…':bq.st==='erro'?'A busca no banco falhou.':'Nenhum cliente encontrado.'):'Quem tiver margem ou valor liberado positivo aparece aqui.'}</p>`);
 }
 function geral(){
-  const L=[...FIXOS,{id:'gov',n:'Governos'},...convs.filter(c=>!c.g)].map(c=>{const a=deV(c.id);return{c,a,n:nDe(c.id),lib:a.reduce((s,r)=>s+(r.liberado||0),0),mg:a.reduce((s,r)=>s+Math.max(r.margem||0,0),0),tr:a.filter(r=>(r.st||'novo')!=='novo').length,rt:a.filter(r=>r.st==='retornar').length}}),mx=Math.max(...L.map(x=>x.lib),1),soT=k=>L.reduce((s,x)=>s+x[k],0),pc=(t,n)=>n?(t/n*100).toLocaleString('pt-BR',{maximumFractionDigits:t/n<.1?1:0})+'%':'0%';
+  const L=[...FIXOS,{id:'gov',n:'Governos'},...convs.filter(c=>!c.g)].map(c=>{const a=deV(c.id);return{c,a,n:nDe(c.id),lib:a.reduce((s,r)=>s+libDe(r),0),mg:a.reduce((s,r)=>s+Math.max(r.margem||0,0),0),tr:a.filter(r=>(r.st||'novo')!=='novo').length,rt:a.filter(r=>r.st==='retornar').length}}),mx=Math.max(...L.map(x=>x.lib),1),soT=k=>L.reduce((s,x)=>s+x[k],0),pc=(t,n)=>n?(t/n*100).toLocaleString('pt-BR',{maximumFractionDigits:t/n<.1?1:0})+'%':'0%';
   const by={};all.forEach(r=>{const c=cpf11(r.cpf);if(c)(by[c]=by[c]||[]).push(r)});
   const m=Object.values(by).filter(g=>new Set(g.map(cvOf)).size>1).sort((a,b)=>b.reduce((s,r)=>s+(r.liberado||0),0)-a.reduce((s,r)=>s+(r.liberado||0),0));
   const base=nDe('geral'),pess=base-all.length+new Set(all.map(r=>cpf11(r.cpf)||r.id)).size;
@@ -604,7 +605,7 @@ function pinta(){
   $('sub').textContent=has?`${nfi(N)} clientes na base${demo?' (exemplo)':''}${parc?`, ${nfi(rows.length)} abertos na tela. A busca procura em todos`:''}.`:todos?'Servidores federais, estaduais e municipais.':`Importe a planilha de ${cf.n} (${cf.d}) e fale com cada um em um toque.`;
   if(!has){$('grid').innerHTML='';$('bMore').hidden=true;return}
   // KPIs
-  const ok=rows.filter(r=>!/cancel|recus|reprov/i.test(r.situacao||'')),tomado=ok.reduce((s,r)=>s+(r.valor||0),0),comV=ok.filter(r=>r.valor).length,lib=rows.reduce((s,r)=>s+(r.liberado||0),0),comL=rows.filter(r=>r.liberado).length,cnt={};
+  const ok=rows.filter(r=>!/cancel|recus|reprov/i.test(r.situacao||'')),tomado=ok.reduce((s,r)=>s+(r.valor||0),0),comV=ok.filter(r=>r.valor).length,lib=rows.reduce((s,r)=>s+libDe(r),0),comL=rows.filter(r=>libDe(r)>0).length,cnt={};
   rows.forEach(r=>cnt[r.st||'novo']=(cnt[r.st||'novo']||0)+1);
   cnt.novo=(cnt.novo||0)+N-rows.length;const trab=N-cnt.novo,fech=cnt.fechado||0;
   $('kpis').innerHTML=[
@@ -634,7 +635,7 @@ const ctBox=r=>r.tel?`<span class="tel">${esc(fmtTel(r.tel))}</span><span class=
 function card(r,cs,mostra){
   const s=stsOf(r.st),L=(l,v,c='')=>`<div class="f ${c}"><span class="fl">${l}</span>${v}</div>`;
   return `<article class="c${sel.has(r.id)?' sl':''}${isInss(r)?' li2':''}" data-id="${esc(r.id)}">
-  <div class="f nm"><div class="snm"><label class="sel"><input type="checkbox" data-sel${sel.has(r.id)?' checked':''} aria-label="Selecionar ${esc(r.nome||'cliente')}"></label><h3>${esc(r.nome||'Sem nome')}</h3></div><span class="pill" style="background:${s.bg};color:${s.fg}">${s.l}</span>${r.semOferta?'<span class="pill" style="background:#FBE5E7;color:#C62E3E">Sem oferta</span>':''}${(r.cons||[]).length?`<span class="pill cons">Consulta ${r.cons.length>1?'('+r.cons.length+')':''}</span>`:''}${cs&&isInss(r)?`<span class="idl">${r.esp?`Espécie: <b>${esc(r.esp)}</b><br>`:''}${idade(r)?`Idade: <b>${idade(r)} anos</b><br>`:''}<span class="nbl">Número do benefício: <b>${esc(r.nb||'não informado')}</b></span>${isBloq(r)?'<br><b style="color:var(--bad)">Bloqueado para empréstimo</b>':''}</span>`:cs&&(idade(r)||r.nb||isBloq(r))?`<span class="ps" style="text-transform:none">${[idade(r)&&idade(r)+' anos',r.nb&&'nº '+esc(r.nb),isBloq(r)&&'<b style="color:var(--bad)">bloqueado</b>'].filter(Boolean).join(' · ')}</span>`:''}${mostra?`<span class="tag">${esc(cvGet(cvOf(r)).n)}</span>`:''}${[...new Set((vinc[cpf11(r.cpf)]||[]).map(cvOf))].filter(c=>c!==cvOf(r)).map(c=>`<span class="tag">+ ${esc(cvGet(c).n)}</span>`).join('')}</div>
+  <div class="f nm"><div class="snm"><label class="sel"><input type="checkbox" data-sel${sel.has(r.id)?' checked':''} aria-label="Selecionar ${esc(r.nome||'cliente')}"></label><h3>${esc(r.nome||'Sem nome')}</h3></div><span class="pill" style="background:${s.bg};color:${s.fg}">${s.l}</span>${r.semOferta?'<span class="pill" style="background:#FBE5E7;color:#C62E3E">Sem oferta</span>':''}${(r.cons||[]).length?`<span class="pill cons">Consulta ${r.cons.length>1?'('+r.cons.length+')':''}</span>`:''}${cs&&isInss(r)?`<span class="idl">${r.esp?`Espécie: <b>${esc(r.esp)}</b><br>`:''}${idade(r)?`Idade: <b>${idade(r)} anos</b><br>`:''}<span class="nbl">Número do benefício: <b>${esc(r.nb||'não informado')}</b></span>${isBloq(r)?'<br><b style="color:var(--bad)">Bloqueado para empréstimo</b>':''}</span>${bensBox(r)}`:cs&&(idade(r)||r.nb||isBloq(r))?`<span class="ps" style="text-transform:none">${[idade(r)&&idade(r)+' anos',r.nb&&'nº '+esc(r.nb),isBloq(r)&&'<b style="color:var(--bad)">bloqueado</b>'].filter(Boolean).join(' · ')}</span>`:''}${mostra?`<span class="tag">${esc(cvGet(cvOf(r)).n)}</span>`:''}${[...new Set((vinc[cpf11(r.cpf)]||[]).map(cvOf))].filter(c=>c!==cvOf(r)).map(c=>`<span class="tag">+ ${esc(cvGet(c).n)}</span>`).join('')}</div>
   ${L('CPF',(r.cpf?`<button class="cpfb" type="button" data-cpf="${esc(r.cpf)}" title="Copiar CPF">${esc(fmtCpf(r.cpf))}${ICOPY}</button>`:'—'),'cpf')}
   ${cs?cs.map(c=>isInss(r)&&!mostraOf(r)&&(c===COLS.port||c===COLS.total)?(c===COLS.port?`<div class="f sp2">${ofBtn(r)}</div>`:''):L(c.l,c.h(r),c.n?'n':'')).join(''):`${L('Última proposta',(r.data?fmtDate(r.data):'—')+(r.situacao?`<span class="ps ${/cancel|recus|reprov/i.test(r.situacao)?'bad':/pag/i.test(r.situacao)?'ok':''}">${esc(r.situacao.split(' - ')[0].toLowerCase())}</span>`:'')+(r.nContr>1?`<span class="ps">${r.nContr} contratos</span>`:''))}
   ${L('Valor tomado',r.valor!=null?brl(r.valor):'—','n')}
@@ -684,21 +685,47 @@ function parseInss(txt){
     }
   });
   o.port.forEach(c=>{const k=o.contr.find(x=>x.parc===c.parc);if(k){c.pagas=k.pagas;c.prazo=k.prazo;if(!c.orig)c.orig=k.banco}c.ops.sort((a,b)=>b.valor-a.valor)});
+  o.lista=/encontrei \d+ beneficios/.test(norm(txt))&&o.empr==null&&!o.viu;
   o.ok=o.renda!=null||o.empr!=null||o.viu;
   return o;
 }
+const libDe=r=>temBens(r)?r.bens.reduce((a,b,i)=>a+libBen(r,i),0):r.liberado||0;
 const ofLista=o=>o?[...(o.novo||[]).map(x=>({k:'novo',...x})),...(o.port||[]).flatMap(c=>c.ops.map(x=>({k:'port',orig:c.orig,...x})))].filter(x=>x.valor>0).sort((a,b)=>b.valor-a.valor):[];
-async function aplicaInss(r,txt){
+// Cliente com mais de um benefício: r.bens guarda cada um e os campos do cliente são os do benefício aberto (r.bi)
+const CB=['nb','esp','margem','mc','mb','ofs','liberado','semOferta'];
+const temBens=r=>isInss(r)&&r.bens?.length>1;
+const guardaBen=r=>{if(temBens(r)&&r.bens[r.bi])CB.forEach(k=>r.bens[r.bi][k]=r[k]??null)};
+const abreBen=(r,i)=>{r.bi=i;CB.forEach(k=>r[k]=r.bens[i][k]??null)};
+const libBen=(r,i)=>(i===r.bi?r.liberado:r.bens[i].liberado)||0;
+const espN=(b,i)=>String(b.esp||'').replace(/\s*\(\d+\)\s*$/,'')||'Benefício '+(i+1);
+const nbN=x=>String(x||'').replace(/\D/g,'');
+async function trocaBen(r,i){if(!temBens(r)||!r.bens[i]||i===r.bi)return;guardaBen(r);abreBen(r,i);redesenha(r);if(!digitando())render();try{await save(r)}catch(x){toast('Falhou ao salvar: '+(x?.message||x))}}
+const bensBox=(r,g)=>temBens(r)?`<div class="bens${g?' g':''}" role="group" aria-label="Benefícios de ${esc(r.nome)}"><span>${r.bens.length} benefícios. Clique para trocar:</span>${r.bens.map((b,i)=>`<button type="button" data-ben="${i}" aria-pressed="${i===r.bi}"><b>${i+1}. ${esc(espN(b,i))}</b>${g?`<small>NB ${esc(b.nb||'não informado')}</small>`:''}<em>${b.ofs?.falha?'não consultado':ofLista(b.ofs).length?brl(libBen(r,i)):'sem oferta'}</em></button>`).join('')}</div>`:'';
+// o robô devolve um texto por benefício
+async function aplicaBens(r,l){
+  const nbA=temBens(r)?nbN(r.nb):'';
+  const bens=[];for(const b of l){
+    const t={...r,bens:null};CB.forEach(k=>t[k]=null);
+    if(b.err)t.ofs={nome:'',contr:[],novo:[],port:[],nao:[],renda:num(b.renda),em:now(),txt:b.txt||b.err,falha:b.err};else await aplicaInss(t,b.txt,true);
+    if(!t.nb)t.nb=b.nb||'';if(!t.esp)t.esp=b.esp||'';
+    const x={};CB.forEach(k=>x[k]=t[k]??null);bens.push(x)}
+  r.bens=bens;let i=bens.findIndex(b=>nbA&&nbN(b.nb)===nbA);
+  if(i<0)i=bens.reduce((m,b,k)=>(b.liberado||0)>(bens[m].liberado||0)?k:m,0);
+  abreBen(r,i);r.tg={txt:'',em:now()};await save(r);
+}
+async function aplicaInss(r,txt,soTela){
   const p=parseInss(txt),{viu,ok,...d}=p;
+  if(p.lista)d.nb=p.nb='';
+  if(temBens(r)&&p.nb){const i=r.bens.findIndex(b=>nbN(b.nb)===nbN(p.nb));if(i>=0&&i!==r.bi){guardaBen(r);abreBen(r,i)}}
   r.ofs={...d,em:now(),txt:String(txt).slice(0,9000)};
   if(ok){
     if(nkey(p.nome).length>=5&&nkey(r.nome).length>=5&&nkey(p.nome)!==nkey(r.nome))r.ofs.aviso=p.nome;
     const b=ofLista(r.ofs)[0];
-    if(p.empr!=null)r.margem=p.empr;if(p.rmc!=null)r.mc=p.rmc;if(p.rcc!=null)r.mb=p.rcc;if(!r.nb&&p.nb)r.nb=p.nb;if(!r.esp&&p.esp)r.esp=p.esp;
+    if(p.empr!=null)r.margem=p.empr;if(p.rmc!=null)r.mc=p.rmc;if(p.rcc!=null)r.mb=p.rcc;if(!r.nb&&p.nb)r.nb=p.nb;if(!r.esp&&p.esp&&!p.lista)r.esp=p.esp;
     if(viu){r.liberado=b?soma(partes(r).l):null;r.semOferta=!b}
     r.tg={txt:'',em:now()};
   }
-  await save(r);return p;
+  if(!soTela)await save(r);return p;
 }
 const ofMsg=(r,x)=>{const pn=fill('{primeiro}',r);return x.k==='port'?`Olá ${pn}, tudo bem? Aqui é da Inovar Consultoria. Simulei a portabilidade do seu contrato${x.orig?' do '+x.orig:''} para o ${x.banco}: você pode receber ${brl(x.valor)}, com parcela de ${brl(x.parc)} em ${x.prazo}x. Valores sujeitos à aprovação do banco. Posso te explicar?`
   :`Olá ${pn}, tudo bem? Aqui é da Inovar Consultoria. Simulei um empréstimo no seu benefício do INSS pelo ${x.banco}: ${brl(x.valor)} em ${x.prazo}x de ${brl(x.parc)}${x.car?`, com a primeira parcela depois de ${x.car} dias`:''}. Valores sujeitos à aprovação do banco. Posso te explicar?`};
@@ -731,6 +758,7 @@ function drawOf(r){
   const o=r.ofs,l=ofLista(o),b=l[0],s=sims[r.id],at=simAtiva(r);
   const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${foraM(r,x)?'<span class="pill" style="background:#EEF1F6;color:#5B6780;white-space:nowrap">Fora do total</span>':ofWa(r,x)}</div>`;
   let h=`<div class="oh"><b>Ofertas</b><span class="row">${o?`<span class="note">Simulado em ${fmtDate(o.em.slice(0,10))} às ${esc(o.em.slice(11))}</span>`:''}${at?(s.st==='pendente'?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):podeSim()&&cpf11(r.cpf)?`<button class="btn sm${o?'':' p'}" type="button" data-of="sim">${o||s?'Simular de novo':'Simular ofertas'}</button>`:''}</span></div>`;
+  h+=bensBox(r,1);if(o?.falha)h+=`<div class="ost bad">Este benefício não foi consultado: ${esc(o.falha)}. Clique em Simular de novo.</div>`;
   if(at)h+=`<div class="ost" role="status">${s.st==='rodando'?'O robô está simulando este cliente no Telegram. As ofertas aparecem aqui sozinhas, em um ou dois minutos.':!roboOn()?'Pedido guardado. O robô está desligado: abra o INICIAR-OFERTAS no seu computador e ele começa por este pedido.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`;
   if(s?.st==='erro')h+=`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`;
   if(o?.aviso)h+=`<div class="ost bad">Atenção: o bot respondeu com o nome ${esc(o.aviso)}, diferente do cadastro. Confira o CPF antes de ofertar.</div>`;
@@ -768,8 +796,8 @@ async function olhaSims(){
     for(const x of a){if(!x.id.startsWith('sim_'))continue;const id=x.id.slice(4),r=all.find(y=>y.id===id);
       if(x.data.st!=='pronto'){novo[id]=x.data;continue}
       if(!r)continue;
-      const p=await aplicaInss(r,x.data.txt);await db.doc('config/'+x.id).delete();
-      const m=ofLista(r.ofs)[0];toast(`${(r.nome||'Cliente').split(' ')[0]}: ${m?'total de '+brl(r.liberado):p.ok?'consulta pronta, sem oferta':'o bot respondeu algo diferente, confira'}`);
+      const nB=x.data.bens?.length>1?x.data.bens.length:0;if(!nB&&r.bens){r.bens=null;delete r.bi}const p=nB?{ok:true}:await aplicaInss(r,x.data.txt);if(nB)await aplicaBens(r,x.data.bens);await db.doc('config/'+x.id).delete();
+      const m=ofLista(r.ofs)[0];toast(`${(r.nome||'Cliente').split(' ')[0]}: ${nB?`${nB} benefícios. No que está aberto, `:''}${m?'total de '+brl(r.liberado):p.ok?'consulta pronta, sem oferta':'o bot respondeu algo diferente, confira'}`);
       delete sims[id];redesenha(r)}
     sims=novo;if(JSON.stringify([sims,roboOn()])!==antes){if(cur&&$('dCli').open)drawOf(cur);if(!digitando())render()}
   }catch(e){}
@@ -777,6 +805,7 @@ async function olhaSims(){
 }
 $('cOf').onclick=async e=>{
   if(e.target.closest('[data-a]')&&cur){touch(cur);$('cSts').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur.st));return}
+  const bn=e.target.closest('[data-ben]');if(bn&&cur){await trocaBen(cur,+bn.dataset.ben);return}
   const b=e.target.closest('[data-of]');if(!b||!cur)return;const r=cur;if(b.dataset.of==='banner'){abreBanner(r);return}b.disabled=true;
   if(b.dataset.of==='sim')return pedeSim(r);
   try{await db.doc('config/sim_'+r.id).delete();delete sims[r.id]}catch(x){toast('Falhou ao cancelar')}redesenha(r);
@@ -795,6 +824,7 @@ async function abreBanner(r){
   g.forEach(x=>x.sel=maiorI(x.ops));ban={r,ofs:o,g};
   $('banOp').innerHTML=g.map((x,k)=>`<fieldset><legend>${esc(x.t)}</legend>${x.ops.map((y,i)=>`<label><input type="radio" name="b${k}" value="${i}"${i===x.sel?' checked':''}><span><b>${brl(y.valor)}</b> no ${esc(y.banco)}<small>${y.prazo}x de ${brl(y.parc)}${y.k==='novo'?`, ${y.car?`carência de ${y.car} dias`:'sem carência'}`:''}</small></span></label>`).join('')}<label><input type="radio" name="b${k}" value=""${x.sel==null?' checked':''}><span>Não incluir</span></label></fieldset>`).join('');
   $('banWa').hidden=!r.tel;if(r.tel)$('banWa').href='https://wa.me/55'+r.tel;
+  $('banB').hidden=!temBens(r);$('banB').textContent=temBens(r)?`Benefício ${r.bi+1} de ${r.bens.length}: ${espN(r,r.bi)}, NB ${r.nb||'não informado'}. Só as ofertas dele entram aqui.`:'';
   $('dBan').showModal();
   try{await Promise.all(['400','600','700','800'].map(w=>document.fonts.load(w+' 40px Outfit')));if(!banImg){banImg=new Image();banImg.src=LOGO;await banImg.decode()}}catch(e){}
   desenhaBanner();
@@ -913,7 +943,7 @@ $('bSair').onclick=async()=>{await SB.auth.signOut();location.reload()};
 
 /* ---------- storage ---------- */
 const fix=r=>{if(r.conv==='inss'&&ofLista(r.ofs).length)r.liberado=soma(partes(r).l)||null;const w=r.raw||{};if(!r.data)r.data=toDate(w['DATA CADASTRO']||w['DATA DIGITACAO']||w['DATA PROPOSTA']||'');if(!r.tel)r.tel=phone(w['CELULAR CLIENTE']||w['CELULAR']||w['TELEFONE']||'');else if(r.tel.length<10)r.tel='';if(/FINANCEIRA/.test(Object.keys(w).join())&&w['FINANCEIRA']&&/^\d+$/.test(r.banco||''))r.banco=w['FINANCEIRA'];return r};
-const save=async r=>{if(demo||!db)return;const{id,...d}=r;await db.doc('clientes/'+id).set(JSON.parse(JSON.stringify(d)))};
+const save=async r=>{if(demo||!db)return;guardaBen(r);const{id,...d}=r;await db.doc('clientes/'+id).set(JSON.parse(JSON.stringify(d)))};
 const del=async id=>{if(demo||!db)return;await db.doc('clientes/'+id).delete()};
 (async()=>{
   const timer=setTimeout(()=>{if(!ready)$('dbState').textContent='O armazenamento não respondeu. Recarregue a página para salvar sua base.'},10000);
@@ -1178,6 +1208,7 @@ $('grid').onclick=e=>{
   if(e.target.closest('.mi,.ti'))return;
   const a=e.target.closest('[data-act]'),c=e.target.closest('.c');if(!c)return;
   const r=rows.find(x=>x.id===c.dataset.id);if(!r)return;
+  const bn=e.target.closest('[data-ben]');if(bn){trocaBen(r,+bn.dataset.ben);return}
   if(!a){openCli(r);return}
   if(a.dataset.act==='tg'){openTg(r);return}
   if(a.dataset.act==='of'){openCli(r);return}
