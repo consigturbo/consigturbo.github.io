@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="043d060d2c">
+<meta name="app-versao" content="17b5d5be70">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -678,7 +678,7 @@ const acoes=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" hre
 function drawOf(r){
   const E=$('cOf');E.hidden=!isInss(r);$('dCli').classList.toggle('comof',isInss(r)&&ofLista(r.ofs).length>0);if(E.hidden)return;
   const o=r.ofs,l=ofLista(o),b=l[0],s=sims[r.id],at=simAtiva(r);
-  const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${foraM(r,x)?'<small>Fora do total: não cabe na margem atual de '+brl(r.margem)+'</small>':ofWa(r,x)}</div>`;
+  const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${foraM(r,x)?'<span class="pill" style="background:#EEF1F6;color:#5B6780;white-space:nowrap">Fora do total</span>':ofWa(r,x)}</div>`;
   let h=`<div class="oh"><b>Ofertas</b><span class="row">${o?`<span class="note">Simulado em ${fmtDate(o.em.slice(0,10))} às ${esc(o.em.slice(11))}</span>`:''}${at?(s.st==='pendente'?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):podeSim()&&cpf11(r.cpf)?`<button class="btn sm${o?'':' p'}" type="button" data-of="sim">${o||s?'Simular de novo':'Simular ofertas'}</button>`:''}</span></div>`;
   if(at)h+=`<div class="ost" role="status">${s.st==='rodando'?'O robô está simulando este cliente no Telegram. As ofertas aparecem aqui sozinhas, em um ou dois minutos.':!roboOn()?'Pedido guardado. O robô está desligado: abra o INICIAR-OFERTAS no seu computador e ele começa por este pedido.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`;
   if(s?.st==='erro')h+=`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`;
