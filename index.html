@@ -43,7 +43,11 @@ header{padding-bottom:0!important;row-gap:10px!important}
 .subs{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
 .subs button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
 .subs [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.subs .add{border-style:dashed;color:#1F5FD1}
-#cVinc{flex:none}.vb i[data-z]{display:none}
+#cVinc{flex:none}
+.seg{display:flex;align-self:flex-start;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff;max-width:100%}
+.seg button{border:0;background:none;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}.seg button+button{border-left:1px solid var(--line2)}
+.seg [aria-pressed=true]{background:var(--acc);color:#fff}.seg em{font-style:normal;font-weight:500;opacity:.8}.seg button:focus-visible{outline-offset:-3px}
+@media(max-width:600px){.seg{align-self:stretch}.seg button{flex:1;padding:0 8px;font-size:13px}}.vb i[data-z]{display:none}
 .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:#E8EEF8;color:var(--acc);white-space:nowrap}
 .gs{display:flex;flex-direction:column;gap:16px}
 .cv{display:grid;grid-template-columns:minmax(0,1.2fr) 80px 130px minmax(0,2fr) 100px 80px 88px;gap:16px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.cv:last-child{border:0}
@@ -214,6 +218,7 @@ textarea.inp{height:auto;min-height:90px;padding:10px 12px;width:100%;resize:ver
         <option value="contato">Contato mais antigo</option>
       </select>
     </div>
+    <div class="seg" id="segTel" role="group" aria-label="Filtrar por telefone"></div>
     <div class="row" id="chips"></div>
   </section>
 
@@ -431,9 +436,10 @@ const fill=(t,r)=>t.replace(/\{(\w+)\}/g,(m,k)=>({nome:r.nome,primeiro:(r.nome||
 const waLink=r=>`https://wa.me/55${r.tel}?text=${encodeURIComponent(fill(tplOf(r),r))}`;
 
 /* ---------- render ---------- */
+const temTel=r=>!!(r.tel||r.tel2);
 function filtered(){
   const q=norm(flt.q),qd=flt.q.replace(/\D/g,'');
-  let l=rows.filter(r=>(!flt.st||(r.st||'novo')===flt.st)&&(!flt.banco||r[cid()?cvGet(cid()).fk:'vinc']===flt.banco)&&(!q||norm([r.nome,r.empresa,r.banco,r.org,r.esp].filter(Boolean).join(' ')).includes(q)||(qd.length>=3&&[r.cpf,r.tel,r.tel2,r.nb,r.mat].some(x=>String(x||'').replace(/\D/g,'').includes(qd)))));
+  let l=rows.filter(r=>(!flt.tel||temTel(r))&&(!flt.st||(r.st||'novo')===flt.st)&&(!flt.banco||r[cid()?cvGet(cid()).fk:'vinc']===flt.banco)&&(!q||norm([r.nome,r.empresa,r.banco,r.org,r.esp].filter(Boolean).join(' ')).includes(q)||(qd.length>=3&&[r.cpf,r.tel,r.tel2,r.nb,r.mat].some(x=>String(x||'').replace(/\D/g,'').includes(qd)))));
   const o=flt.ord;
   l.sort(o==='nome'?(a,b)=>(a.nome||'').localeCompare(b.nome||''):o==='data'?(a,b)=>(b.data||'').localeCompare(a.data||''):o==='contato'?(a,b)=>(a.ult||'').localeCompare(b.ult||''):o==='margem'?(a,b)=>(b.margem||0)-(a.margem||0):o==='liberado'?(a,b)=>(b.liberado||0)-(a.liberado||0)||(b.margem||0)-(a.margem||0)||(b.data||'').localeCompare(a.data||''):(a,b)=>(b.valor||0)-(a.valor||0));
   return l;
@@ -489,7 +495,9 @@ function render(){
   ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('')+
   `<div class="kpi" style="grid-column:1/-1"><span>Funil de contato</span><div class="funnel">${STS.filter(s=>cnt[s.k]).map(s=>`<div title="${s.l}: ${cnt[s.k]}" style="flex:${cnt[s.k]};background:${s.fg}"></div>`).join('')}</div><div class="meta" style="margin-top:8px">${STS.filter(s=>cnt[s.k]).map(s=>`<span><b style="color:${s.fg}">●</b> ${s.l} <b>${cnt[s.k]}</b></span>`).join('')}</div></div>`;
   // chips
-  $('chips').innerHTML=[{k:'',l:'Todos',n:rows.length},...STS.map(s=>({...s,n:cnt[s.k]||0}))].map(s=>`<button class="chip" type="button" data-st="${s.k}" aria-pressed="${flt.st===s.k}">${s.l} <em>${s.n}</em></button>`).join('');
+  const vis=flt.tel?rows.filter(temTel):rows,cv={};vis.forEach(r=>cv[r.st||'novo']=(cv[r.st||'novo']||0)+1);
+  $('segTel').innerHTML=[['','Todos os clientes',rows.length],['1','Com telefone',rows.filter(temTel).length]].map(([k,l,n])=>`<button type="button" data-tel="${k}" aria-pressed="${(flt.tel||'')===k}">${l} <em>${n.toLocaleString('pt-BR')}</em></button>`).join('');
+  $('chips').innerHTML=[{k:'',l:'Todos',n:vis.length},...STS.map(s=>({...s,n:cv[s.k]||0}))].map(s=>`<button class="chip" type="button" data-st="${s.k}" aria-pressed="${flt.st===s.k}">${s.l} <em>${s.n}</em></button>`).join('');
   const bancos=[...new Set(rows.map(r=>r[cf.fk]).filter(Boolean))].sort();
   if(flt.banco&&!bancos.includes(flt.banco))flt.banco='';
   $('fBanco').innerHTML=`<option value="">${cf.fl}</option>`+bancos.map(b=>`<option${b===flt.banco?' selected':''}>${esc(b)}</option>`).join('');
@@ -676,8 +684,9 @@ $('q').oninput=e=>{flt.q=e.target.value;shown=60;render()};
 $('fBanco').onchange=e=>{flt.banco=e.target.value;shown=60;keep();render()};
 $('ord').onchange=e=>{flt.ord=e.target.value;keep();render()};
 $('chips').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;flt.st=b.dataset.st;shown=60;keep();render()};
+$('segTel').onclick=e=>{const b=e.target.closest('[data-tel]');if(!b)return;flt.tel=b.dataset.tel;shown=60;keep();render()};
 $('bMore').onclick=()=>{shown+=60;render()};
-const keep=()=>{try{localStorage.setItem('cltFlt',JSON.stringify({st:flt.st,banco:flt.banco,ord:flt.ord}))}catch(e){}};
+const keep=()=>{try{localStorage.setItem('cltFlt',JSON.stringify({tel:flt.tel||'',st:flt.st,banco:flt.banco,ord:flt.ord}))}catch(e){}};
 const now=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+d.toTimeString().slice(0,5)};
 const touch=r=>{r.ult=now();if(!r.st||r.st==='novo')r.st='contatado';save(r).catch(()=>{});render()};
 /* ---------- leitura da consulta do Telegram ---------- */
