@@ -175,6 +175,12 @@ textarea.inp{height:auto;min-height:90px;padding:10px 12px;width:100%;resize:ver
 @media(max-width:900px){.lh{display:none}.c{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:14px 16px}.nm,.ct,.nota{grid-column:1/-1}.nm{flex-direction:row;justify-content:space-between}.nm h3{font-size:16px}.fl{display:block;font-size:12px;color:var(--mute)}.n{text-align:left}.mi{max-width:none;text-align:left;height:44px;font-size:16px}.ct{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.c .bl{display:inline}.c .btn.sm{min-height:42px;width:auto;padding:0 14px!important}}
 @media(max-width:600px){.map{grid-template-columns:1fr}.hbtns{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.hbtns .btn{white-space:normal;min-height:40px;padding:0 8px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* seleção */
+.snm{display:flex;align-items:flex-start;gap:4px;width:100%}.sel{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-7px 0 -7px -8px;cursor:pointer}.sel input{width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer}
+.lh .sel{display:inline-grid;vertical-align:middle;margin-right:4px}.c.sl{background:#EEF4FF}
+body.temsel .toast{bottom:92px}body.temsel main{padding-bottom:120px}
+@media(max-width:900px){.snm{width:auto;flex:1}.sel{width:44px;height:44px;margin:-10px 0 -10px -12px}.sel input{width:22px;height:22px}}
+@media(max-width:600px){body.temsel .toast{bottom:150px}body.temsel main{padding-bottom:170px}}
 /* ofertas */
 #dBan{width:min(980px,96vw)}.bcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:22px;align-items:start}.bcols fieldset{border:0;padding:0;margin:0 0 16px}.bcols legend{font-weight:700;font-size:14px;padding:0;margin-bottom:4px}
 .bcols label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.bcols label small{display:block;font-size:12px;color:var(--mute)}.bcols input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
@@ -310,6 +316,7 @@ textarea.inp{height:auto;min-height:90px;padding:10px 12px;width:100%;resize:ver
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileRob" accept=".csv,.txt,image/png,image/jpeg,image/webp" multiple hidden>
 <input type="file" id="fileBkp" accept=".json" hidden>
+<div class="pbar" id="sbar" role="region" aria-label="Clientes selecionados" hidden><span id="sbarT" aria-live="polite"></span><button class="btn sm" type="button" id="selTela">Marcar todos da tela</button><button class="btn sm" type="button" id="selLimpa">Limpar</button><button class="btn sm" type="button" id="selCsv" style="background:#fff;color:var(--acc);border-color:#fff">Gerar CSV</button></div>
 <div class="pbar" id="pbar" hidden><span id="pbarT"></span><button class="btn sm" type="button" id="pbarSim" hidden>Simular no robô</button><button class="btn sm" type="button" id="pbarTxt">Colar texto</button><button class="btn sm" type="button" id="pbarImg">Escolher imagem</button><button class="btn sm" type="button" id="pbarX">Cancelar</button></div>
 <dialog id="dTg">
   <div class="dh"><div><h2>Colar consulta do Telegram</h2><p class="sub">Cole a resposta inteira do bot. Eu acho o cliente pelo nome e leio margem, valor liberado, empregador, tempo de empresa e cargo.</p></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
@@ -462,6 +469,7 @@ const waLink=r=>`https://wa.me/55${r.tel}?text=${encodeURIComponent(fill(tplOf(r
 
 /* ---------- render ---------- */
 const temTel=r=>!!(r.tel||r.tel2);
+const sel=new Set(),SALL='<label class="sel"><input type="checkbox" id="selAll" aria-label="Selecionar todos os que aparecem na tela"></label>';
 function filtered(){
   const q=norm(flt.q),qd=flt.q.replace(/\D/g,'');
   let l=rows.filter(r=>(!flt.tel||temTel(r))&&(!flt.st||(r.st||'novo')===flt.st)&&(!flt.banco||r[cid()?cvGet(cid()).fk:'vinc']===flt.banco)&&(!q||norm([r.nome,r.empresa,r.banco,r.org,r.esp].filter(Boolean).join(' ')).includes(q)||(qd.length>=3&&[r.cpf,r.tel,r.tel2,r.nb,r.mat].some(x=>String(x||'').replace(/\D/g,'').includes(qd)))));
@@ -469,7 +477,7 @@ function filtered(){
   l.sort(o==='nome'?(a,b)=>(a.nome||'').localeCompare(b.nome||''):o==='data'?(a,b)=>(b.data||'').localeCompare(a.data||''):o==='contato'?(a,b)=>(a.ult||'').localeCompare(b.ult||''):o==='margem'?(a,b)=>(b.margem||0)-(a.margem||0):o==='liberado'?(a,b)=>(b.liberado||0)-(a.liberado||0)||(b.margem||0)-(a.margem||0)||(b.data||'').localeCompare(a.data||''):(a,b)=>(b.valor||0)-(a.valor||0));
   return l;
 }
-const irPara=(v,sub='todos')=>{view={v,sub};flt.q='';flt.st='';flt.banco='';qg='';shown=60;$('q').value='';$('qg').value='';setPasteFor(null);try{localStorage.setItem('cltView',JSON.stringify(view))}catch(e){}keep();render();scrollTo(0,0)};
+const irPara=(v,sub='todos')=>{sel.clear();mostraSel();view={v,sub};flt.q='';flt.st='';flt.banco='';qg='';shown=60;$('q').value='';$('qg').value='';setPasteFor(null);try{localStorage.setItem('cltView',JSON.stringify(view))}catch(e){}keep();render();scrollTo(0,0)};
 const nfi=n=>n.toLocaleString('pt-BR');
 const pill=r=>{const s=stsOf(r.st);return`<span class="pill" style="background:${s.bg};color:${s.fg}">${s.l}</span>`};
 const valTxt=r=>r.liberado>0?brl(r.liberado):r.margem!=null?`${brl(r.margem)}<small>margem</small>`:'<small>sem consulta</small>';
@@ -531,15 +539,16 @@ function render(){
   const l=filtered();
   const cs=[...cf.c,'liberado'].map(k=>COLS[k]).filter(Boolean);
   if(id==='clt')$('grid').style.removeProperty('--g');else $('grid').style.setProperty('--g',['minmax(0,1.7fr)','minmax(0,1.15fr)',...cs.map(c=>`minmax(0,${c.w}fr)`),'minmax(0,1.3fr)'].join(' '));
-  $('grid').innerHTML=l.length?(id==='clt'?'<div class="lh"><span>Cliente</span><span>CPF</span><span>Última proposta</span><span class="n">Valor tomado</span><span>Banco</span><span class="n">Margem atual</span><span class="n">Valor aprox. liberado</span><span>Contato</span></div>':`<div class="lh"><span>Cliente</span><span>CPF</span>${cs.map(c=>`<span class="${c.n?'n':''}">${c.l}</span>`).join('')}<span>Contato</span></div>`)+l.slice(0,shown).map(r=>card(r,id==='clt'?null:cs,todos)).join(''):`<p class="note" style="padding:16px;margin:0">Nenhum cliente com esses filtros.</p>`;
+  $('grid').innerHTML=l.length?(id==='clt'?'<div class="lh"><span>'+SALL+'Cliente</span><span>CPF</span><span>Última proposta</span><span class="n">Valor tomado</span><span>Banco</span><span class="n">Margem atual</span><span class="n">Valor aprox. liberado</span><span>Contato</span></div>':`<div class="lh"><span>${SALL}Cliente</span><span>CPF</span>${cs.map(c=>`<span class="${c.n?'n':''}">${c.l}</span>`).join('')}<span>Contato</span></div>`)+l.slice(0,shown).map(r=>card(r,id==='clt'?null:cs,todos)).join(''):`<p class="note" style="padding:16px;margin:0">Nenhum cliente com esses filtros.</p>`;
+  mostraSel();
   $('bMore').hidden=l.length<=shown;$('bMore').textContent=`Mostrar mais (${(l.length-shown).toLocaleString('pt-BR')} restantes)`;
   $('footTxt').textContent=`Mostrando ${Math.min(shown,l.length).toLocaleString('pt-BR')} de ${l.length.toLocaleString('pt-BR')} filtrados`;
 }
 const ctBox=r=>r.tel?`<span class="tel">${esc(fmtTel(r.tel))}</span><span class="acts"><a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a></span>`:`<span class="note">Sem telefone</span>`;
 function card(r,cs,mostra){
   const s=stsOf(r.st),L=(l,v,c='')=>`<div class="f ${c}"><span class="fl">${l}</span>${v}</div>`;
-  return `<article class="c" data-id="${esc(r.id)}">
-  <div class="f nm"><h3>${esc(r.nome||'Sem nome')}</h3><span class="pill" style="background:${s.bg};color:${s.fg}">${s.l}</span>${r.semOferta?'<span class="pill" style="background:#FBE5E7;color:#C62E3E">Sem oferta</span>':''}${(r.cons||[]).length?`<span class="pill cons">Consulta ${r.cons.length>1?'('+r.cons.length+')':''}</span>`:''}${cs&&(idade(r)||r.nb||isBloq(r))?`<span class="ps" style="text-transform:none">${[idade(r)&&idade(r)+' anos',r.nb&&'nº '+esc(r.nb),isBloq(r)&&'<b style="color:var(--bad)">bloqueado</b>'].filter(Boolean).join(' · ')}</span>`:''}${mostra?`<span class="tag">${esc(cvGet(cvOf(r)).n)}</span>`:''}${[...new Set((vinc[cpf11(r.cpf)]||[]).map(cvOf))].filter(c=>c!==cvOf(r)).map(c=>`<span class="tag">+ ${esc(cvGet(c).n)}</span>`).join('')}</div>
+  return `<article class="c${sel.has(r.id)?' sl':''}" data-id="${esc(r.id)}">
+  <div class="f nm"><div class="snm"><label class="sel"><input type="checkbox" data-sel${sel.has(r.id)?' checked':''} aria-label="Selecionar ${esc(r.nome||'cliente')}"></label><h3>${esc(r.nome||'Sem nome')}</h3></div><span class="pill" style="background:${s.bg};color:${s.fg}">${s.l}</span>${r.semOferta?'<span class="pill" style="background:#FBE5E7;color:#C62E3E">Sem oferta</span>':''}${(r.cons||[]).length?`<span class="pill cons">Consulta ${r.cons.length>1?'('+r.cons.length+')':''}</span>`:''}${cs&&(idade(r)||r.nb||isBloq(r))?`<span class="ps" style="text-transform:none">${[idade(r)&&idade(r)+' anos',r.nb&&'nº '+esc(r.nb),isBloq(r)&&'<b style="color:var(--bad)">bloqueado</b>'].filter(Boolean).join(' · ')}</span>`:''}${mostra?`<span class="tag">${esc(cvGet(cvOf(r)).n)}</span>`:''}${[...new Set((vinc[cpf11(r.cpf)]||[]).map(cvOf))].filter(c=>c!==cvOf(r)).map(c=>`<span class="tag">+ ${esc(cvGet(c).n)}</span>`).join('')}</div>
   ${L('CPF',r.cpf?`<button class="cpfb" type="button" data-cpf="${esc(r.cpf)}" title="Copiar CPF">${esc(fmtCpf(r.cpf))}${ICOPY}</button>`:'—','cpf')}
   ${cs?cs.map(c=>L(c.l,c.h(r),c.n?'n':'')).join(''):`${L('Última proposta',(r.data?fmtDate(r.data):'—')+(r.situacao?`<span class="ps ${/cancel|recus|reprov/i.test(r.situacao)?'bad':/pag/i.test(r.situacao)?'ok':''}">${esc(r.situacao.split(' - ')[0].toLowerCase())}</span>`:'')+(r.nContr>1?`<span class="ps">${r.nContr} contratos</span>`:''))}
   ${L('Valor tomado',r.valor!=null?brl(r.valor):'—','n')}
@@ -974,7 +983,7 @@ let pasteFor=null;
 const assets={upload:async(blob,o)=>{const ty=o?.type||blob.type,id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+(ty.split('/')[1]||'png').replace('jpeg','jpg');const{error}=await SB.storage.from('clt-consultas').upload(id,blob,{contentType:ty});if(error)throw error;return{id,url:''}},delete:async id=>{await SB.storage.from('clt-consultas').remove([id]);return{deleted:true}}};
 const signImgs=async root=>{const ims=[...root.querySelectorAll('img[data-sp]')];if(!ims.length)return;const{data}=await SB.storage.from('clt-consultas').createSignedUrls(ims.map(i=>i.dataset.sp),3600);(data||[]).forEach((d,k)=>{if(d.signedUrl)ims[k].src=d.signedUrl})};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const i=document.createElement('textarea');i.value=t;i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}i.remove();return ok}};
-const setPasteFor=r=>{pasteFor=r;document.querySelectorAll('.c.on').forEach(e=>e.classList.remove('on'));if(r){document.querySelector(`.c[data-id="${CSS.escape(r.id)}"]`)?.classList.add('on');$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem (Ctrl+V) ou o texto da consulta`;}if(r&&!isClt(r))$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem da consulta (Ctrl+V)${isInss(r)&&podeSim()?' ou mande o robô simular':''}`;$('pbarSim').hidden=!(r&&isInss(r)&&podeSim());$('pbarTxt').hidden=!!r&&!isClt(r);$('pbar').hidden=!r};
+const setPasteFor=r=>{pasteFor=r;document.querySelectorAll('.c.on').forEach(e=>e.classList.remove('on'));if(r){document.querySelector(`.c[data-id="${CSS.escape(r.id)}"]`)?.classList.add('on');$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem (Ctrl+V) ou o texto da consulta`;}if(r&&!isClt(r))$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem da consulta (Ctrl+V)${isInss(r)&&podeSim()?' ou mande o robô simular':''}`;$('pbarSim').hidden=!(r&&isInss(r)&&podeSim());$('pbarTxt').hidden=!!r&&!isClt(r);$('pbar').hidden=!r;mostraSel()};
 $('pbarX').onclick=()=>setPasteFor(null);
 $('pbarTxt').onclick=()=>{$('bTg').click()};
 $('pbarImg').onclick=()=>{imgTarget=pasteFor;$('fileImg').click()};
@@ -1014,6 +1023,7 @@ $('grid').addEventListener('click',async e=>{
   if(await copyTxt(cpf11(b.dataset.cpf))){toast('CPF copiado: '+fmtCpf(b.dataset.cpf));if(r)setPasteFor(r)}else toast('Não consegui copiar');
 },true);
 $('grid').onclick=e=>{
+  if(e.target.closest('.sel'))return;
   if(e.target.closest('.mi'))return;
   const a=e.target.closest('[data-act]'),c=e.target.closest('.c');if(!c)return;
   const r=rows.find(x=>x.id===c.dataset.id);if(!r)return;
@@ -1030,6 +1040,31 @@ $('grid').addEventListener('change',e=>{
 $('grid').addEventListener('paste',e=>{const i=e.target.closest?.('.mi');if(!i)return;const t=e.clipboardData?.getData('text')||'';if(cid()==='clt'&&/[a-zà-ú]{3}/i.test(t)){e.preventDefault();e.stopPropagation();const r=rows.find(x=>x.id===i.closest('.c').dataset.id);openTg(r).then(()=>{$('tgTxt').value=t;$('tgTxt').dispatchEvent(new Event('input'))})}},true);
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mi')){e.preventDefault();const all=[...$('grid').querySelectorAll('.mi[data-f="'+e.target.dataset.f+'"]')];e.target.blur();all[all.indexOf(e.target)+1]?.focus()}});
 $('grid').addEventListener('focusout',e=>{if(e.target.classList?.contains('mi'))setTimeout(()=>{if(!document.activeElement?.classList.contains('mi'))render()},400)});
+/* ---------- seleção de clientes ---------- */
+const selRows=()=>rows.filter(r=>sel.has(r.id));
+const naTela=()=>[...$('grid').querySelectorAll('.c')];
+function mostraSel(){
+  const n=sel.size?selRows().length:0,b=naTela(),m=b.filter(c=>sel.has(c.dataset.id)).length,t=$('selAll');
+  $('sbar').hidden=!n||!!pasteFor;document.body.classList.toggle('temsel',!$('sbar').hidden);
+  $('sbarT').textContent=`${nfi(n)} ${n>1?'clientes selecionados':'cliente selecionado'}`;$('selTela').hidden=m===b.length;
+  if(t){t.checked=!!m&&m===b.length;t.indeterminate=m>0&&m<b.length}
+}
+const marcaSel=(c,on)=>{on?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.classList.toggle('sl',on);c.querySelector('[data-sel]').checked=on};
+$('grid').addEventListener('change',e=>{
+  if(e.target.id==='selAll'){const on=e.target.checked;naTela().forEach(c=>marcaSel(c,on))}
+  else if(e.target.matches('[data-sel]'))marcaSel(e.target.closest('.c'),e.target.checked);else return;
+  mostraSel();
+});
+$('selTela').onclick=()=>{naTela().forEach(c=>marcaSel(c,true));mostraSel()};
+$('selLimpa').onclick=()=>{sel.clear();naTela().forEach(c=>marcaSel(c,false));mostraSel()};
+$('selCsv').onclick=async()=>{
+  const l=selRows(),cpfs=[...new Set(l.map(r=>cpf11(r.cpf)).filter(Boolean))],sem=l.filter(r=>!cpf11(r.cpf)).length;
+  if(!cpfs.length){toast('Nenhum dos selecionados tem CPF');return}
+  if(!downloads){toast('Download indisponível nesta visualização');return}
+  const d=new Date(),p=x=>String(x).padStart(2,'0'),fn=`cpfs-selecionados-${p(d.getDate())}-${p(d.getMonth()+1)}-${p(d.getHours())}h${p(d.getMinutes())}.csv`;
+  try{await downloads.save({filename:fn,data:'CPF\r\n'+cpfs.join('\r\n')+'\r\n'});toast(`${nfi(cpfs.length)} ${cpfs.length>1?'CPFs':'CPF'} no CSV${sem?` (${sem} sem CPF ficaram fora)`:''}`)}
+  catch(e){toast(e?.code==='declined'?'Download cancelado':'Não consegui baixar: '+(e?.message||e?.code||e))}
+};
 /* ---------- higienização ---------- */
 const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv;charset=utf-8':'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return{status:'saved'}}};
 const cpf11=v=>{const d=String(v??'').replace(/\D/g,'');return d&&d.length<=11?d.padStart(11,'0'):''};
