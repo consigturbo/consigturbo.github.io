@@ -172,7 +172,11 @@ textarea.inp{height:auto;min-height:90px;padding:10px 12px;width:100%;resize:ver
 .tgcli{padding:10px 12px;border-radius:10px;background:var(--card2);font-size:14px}.tgcli.bad{background:#FBE5E7;color:var(--bad)}
 .pbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;background:var(--hd);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(720px,94vw);box-shadow:0 10px 30px #0b2a5b55;font-size:14px}
 .pbar span{flex:1 1 220px}.pbar .btn{background:transparent;color:#fff;border-color:#3D5C8F}
-.ptel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.ptel{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px}
+.ptel .tn{display:flex;align-items:center;gap:8px;font-weight:500}.ptel .pbt{display:flex;gap:6px;flex-wrap:wrap}
+#cActs>.ptel,#cActs>.telout{flex-basis:100%}#cActs>.wapill{align-self:center}
+.wapill{display:inline-flex;align-items:center;gap:4px;background:#E3F6EC;color:#15803D;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;line-height:1.7;width:fit-content}.wapill svg{width:13px;height:13px}
+.telout{border-top:1px solid var(--line);padding-top:6px}.telout>summary{cursor:pointer;min-height:34px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);font-size:13px}.telout>summary::before{content:'▸';font-size:11px}.telout[open]>summary::before{content:'▾'}.telout .ptel{margin-top:8px}
 @media(max-width:900px){.lh{display:none}.c{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:14px 16px}.nm,.ct,.nota{grid-column:1/-1}.nm{flex-direction:row;justify-content:space-between}.nm h3{font-size:16px}.fl{display:block;font-size:12px;color:var(--mute)}.n{text-align:left}.mi{max-width:none;text-align:left;height:44px;font-size:16px}.ct{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.c .bl{display:inline}.c .btn.sm{min-height:42px;width:auto;padding:0 14px!important}}
 @media(max-width:600px){.map{grid-template-columns:1fr}.hbtns{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.hbtns .btn{white-space:normal;min-height:40px;padding:0 8px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1348,7 +1352,7 @@ $('fileHig').onchange=async e=>{
       if(!ts.length){if(temWa&&o.todos.length)semWa++;else semTel++;continue}
       found++;r.forEach(x=>upd.push([x,ts]));
     }
-    hig={upd};
+    hig={upd,temWa};
     $('higRes').innerHTML=`<div class="res"><div><b>${found.toLocaleString('pt-BR')}</b><span>clientes com ${temWa?'WhatsApp':'telefone'} novo</span></div>${temWa?`<div><b>${semWa.toLocaleString('pt-BR')}</b><span>sem WhatsApp Sim (mantém o telefone atual)</span></div>`:''}<div><b>${semTel.toLocaleString('pt-BR')}</b><span>CPFs sem telefone no retorno</span></div><div><b>${nao.toLocaleString('pt-BR')}</b><span>CPFs que não estão na base</span></div></div>`+
       (upd.length?`<button class="btn p apply" type="button" data-apply>Aplicar telefones em ${found.toLocaleString('pt-BR')} clientes</button><table><tbody>${upd.slice(0,4).map(([r,ts])=>`<tr><th>${esc(r.nome)}<br><span class="note">${esc(fmtCpf(r.cpf))}</span></th><td>${ts.slice(0,3).map(t=>esc(fmtTel(t))).join('<br>')}${ts.length>3?`<br><span class="note">+${ts.length-3}</span>`:''}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:0">Prévia dos primeiros. Celulares entram na frente dos fixos.</p>`:'');
     $('higGo').hidden=!upd.length;$('higGo').disabled=false;$('higRes').scrollIntoView({block:'start',behavior:'smooth'});$('higGo').textContent=`Aplicar telefones em ${found.toLocaleString('pt-BR')} clientes`;
@@ -1356,13 +1360,17 @@ $('fileHig').onchange=async e=>{
 };
 $('higRes').addEventListener('click',e=>{if(e.target.closest('[data-apply]'))$('higGo').click()});
 $('higGo').onclick=async()=>{
-  if(!hig)return;const rep=$('higRep').checked,list=hig.upd,today=now().slice(0,10);
+  if(!hig)return;const rep=$('higRep').checked,list=hig.upd,temWa=hig.temWa,today=now().slice(0,10);
   $('higGo').disabled=true;$('higRes').querySelector('[data-apply]')?.setAttribute('disabled','');$('higProg').hidden=false;$('higProg').scrollIntoView({block:'nearest'});let i=0,done=0,fail=0;
   const step=()=>{$('higBar').style.width=(done/list.length*100)+'%';$('higTxt').textContent=`Salvando ${done.toLocaleString('pt-BR')} de ${list.length.toLocaleString('pt-BR')}…${fail?' ('+fail+' falharam)':''}`};
   step();
   await Promise.all(Array.from({length:6},async()=>{while(i<list.length){const [r,ts]=list[i++];
     const all=rep?[...ts,r.tel,r.tel2,...(r.tels||[])]:[r.tel,r.tel2,...(r.tels||[]),...ts];
-    r.tels=[...new Set(all.filter(Boolean))].slice(0,12);r.tel=r.tels[0]||'';r.tel2=r.tels[1]||'';r.higEm=today;
+    r.tels=[...new Set(all.filter(Boolean))].slice(0,12);
+    // regra do Mauricio: o principal é sempre um número com WhatsApp, quando houver
+    if(temWa&&ts.length)r.tels=[...new Set([ts[0],...r.tels])].slice(0,12);
+    r.tel=r.tels[0]||'';r.tel2=r.tels[1]||'';r.higEm=today;
+    if(temWa)r.wa=[...new Set([...(r.wa||[]),...ts])].filter(t=>r.tels.includes(t));else if(r.wa)r.wa=r.wa.filter(t=>r.tels.includes(t));
     try{await save(r)}catch(e){fail++}done++;if(done%10===0||done===list.length)step()}}));
   hig=null;$('dHig').close();novosTotais();render();toast(`${(list.length-fail).toLocaleString('pt-BR')} clientes com telefone atualizado`);
 };
@@ -1375,7 +1383,10 @@ function openCli(r){
   $('dCli').classList.toggle('inss',isInss(r));if(!$('dCli').open)$('fdCons').open=$('fdRaw').open=!isInss(r);if(!isInss(r))$('fdCons').open=$('fdRaw').open=true;$('cTg').hidden=!isClt(r)&&!isInss(r);$('cTg').placeholder=isInss(r)?'Ou cole aqui as respostas do bot do Telegram: eu monto as ofertas':'Ou cole aqui o texto da consulta do Telegram: eu leio a margem e o valor liberado';drawOf(r);
   $('cNome').textContent=r.nome||'Sem nome';
   $('cSub').textContent=[r.cpf&&'CPF '+fmtCpf(r.cpf),r.higEm&&'telefones higienizados em '+fmtDate(r.higEm)].filter(Boolean).join(' · ');
-  $('cActs').innerHTML=r.tel?`<a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-a="1">${IWA}WhatsApp</a><a class="btn call" href="tel:+55${esc(r.tel)}" data-a="1">${ITEL}Ligar ${esc(fmtTel(r.tel))}</a>`+[...new Set([r.tel2,...(r.tels||[])].filter(t=>t&&t!==r.tel))].map(t=>`<div class="ptel" style="flex-basis:100%"><span>${esc(fmtTel(t))}</span><a class="btn sm" href="https://wa.me/55${esc(t)}?text=${encodeURIComponent(msgOf(r))}" target="_blank" rel="noopener" data-a="1">${IWA}WhatsApp</a><a class="btn sm" href="tel:+55${esc(t)}" data-a="1">${ITEL}Ligar</a><button class="btn sm" type="button" data-main="${esc(t)}">Tornar principal</button></div>`).join(''):'<span class="note">Sem telefone cadastrado</span>';
+  {const wa=new Set((r.wa||[]).filter(Boolean));
+   const row=t=>`<div class="ptel"><span class="tn">${esc(fmtTel(t))}${wa.has(t)?`<span class="wapill">${IWA}WhatsApp</span>`:''}</span><span class="pbt"><a class="btn sm wa" href="https://wa.me/55${esc(t)}?text=${encodeURIComponent(msgOf(r))}" target="_blank" rel="noopener" data-a="1">${IWA}WhatsApp</a><a class="btn sm" href="tel:+55${esc(t)}" data-a="1">${ITEL}Ligar</a><button class="btn sm" type="button" data-main="${esc(t)}">Tornar principal</button></span></div>`;
+   const outros=[...new Set([r.tel2,...(r.tels||[])].filter(t=>t&&t!==r.tel))],conf=outros.filter(t=>wa.has(t)),resto=outros.filter(t=>!wa.has(t));
+   $('cActs').innerHTML=r.tel?`<a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-a="1">${IWA}WhatsApp</a><a class="btn call" href="tel:+55${esc(r.tel)}" data-a="1">${ITEL}Ligar ${esc(fmtTel(r.tel))}</a>${wa.has(r.tel)?`<span class="wapill">${IWA}WhatsApp confirmado</span>`:''}`+conf.map(row).join('')+(resto.length?`<details class="telout"><summary>Outros telefones (${resto.length})</summary>${resto.map(row).join('')}</details>`:''):'<span class="note">Sem telefone cadastrado</span>';}
   $('cSts').innerHTML=STS.map(s=>`<button class="chip" type="button" data-k="${s.k}" aria-pressed="${(r.st||'novo')===s.k}">${s.l}</button>`).join('');
   drawCons(r);$('cTg').value='';$('cTgRes').innerHTML=r.tg?`<p class="note" style="margin:0">Última consulta colada em ${fmtDate(r.tg.em.slice(0,10))} ${esc(r.tg.em.slice(11))}</p>`:'';
   $('cNota').value=r.nota||'';$('cLast').textContent=r.ult?'Último contato: '+fmtDate(r.ult.slice(0,10))+' às '+r.ult.slice(11):'Ainda sem contato registrado.';
