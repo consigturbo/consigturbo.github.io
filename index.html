@@ -218,6 +218,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
 .orow{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.orow:last-child{border:0}
 .orow>div{flex:1}.orow strong{display:block;font-size:17px;font-weight:700;color:#15803D;line-height:1.25}.orow small{display:block;font-size:12px;color:var(--mute)}
 .orow .btn{width:44px;min-height:44px;padding:0;flex:none}
+.odet summary{cursor:pointer;min-height:38px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--acc);padding:8px 2px}.odet summary::before{content:'▸';font-size:12px}.odet[open] summary::before{content:'▾'}.odet>.o2{margin-top:8px}
 .onao{font-size:13px;color:var(--mute)}.onao summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}.onao summary::before{content:'+';margin-right:8px;font-weight:700}.onao[open] summary::before{content:'−'}.onao p{margin:0 0 4px}.onao pre{white-space:pre-wrap;font:inherit;margin:0;overflow-wrap:anywhere}
 .ost{padding:12px 14px;border-radius:10px;background:var(--acc2);color:var(--acc);font-size:14px}.ost.bad{background:#FBE5E7;color:var(--bad)}
 #cOf .obest .row{display:flex}
@@ -778,7 +779,7 @@ function drawOf(r){
     const nv=l.filter(x=>x.k==='novo'),ps=(o.port||[]).filter(c=>c.ops.length);
     const hN=nv.length?`<div class="osec"><h3>Empréstimo novo</h3><div class="ocard">${nv.map(x=>row(x,`<b>${esc(x.banco)}</b>, ${esc(x.tipo.toLowerCase())}, ${x.car?`carência de ${x.car} dias`:'sem carência'}`)).join('')}</div></div>`:'';
     const hP=ps.length?`<div class="osec"><h3>Portabilidade</h3>${ps.map(c=>`<div class="ocard"><h4>Contrato do ${esc(c.orig||'banco atual')}<small style="display:block;font-weight:400;font-size:12px;color:var(--mute)">parcela de ${brl(c.parc)}${c.pagas!=null?`, ${c.pagas} de ${c.prazo} pagas`:''}</small></h4>${c.ops.map(x=>row({k:'port',orig:c.orig,...x},`para o <b>${esc(x.banco)}</b>`)).join('')}</div>`).join('')}</div>`:'';
-    if(hN||hP)h+=`<div class="o2">${b?.k==='port'?hP+hN:hN+hP}</div>`;
+    if(hN||hP)h+=`<details class="odet"><summary>Ver detalhes das ofertas</summary><div class="o2">${b?.k==='port'?hP+hN:hN+hP}</div></details>`;
     if(o.nao?.length)h+=`<details class="onao"><summary>Bancos que não atendem (${o.nao.length})</summary>${o.nao.map(x=>`<p><b>${esc(x.banco)}</b> (${x.t==='port'?'portabilidade':'empréstimo novo'}): ${esc(x.mot)}</p>`).join('')}</details>`;
     if(o.txt)h+=`<details class="onao"${!b&&!r.semOferta?' open':''}><summary>Resposta completa do bot</summary><pre>${esc(o.txt)}</pre></details>`;
   }else if(!at&&!s)h+=`<div class="ost">${podeSim()?'Clique em Simular ofertas: o robô consulta o CPF no Telegram e traz empréstimo novo e portabilidade para cá.':'Cole abaixo as respostas do bot do Telegram para montar as ofertas.'}</div>`;
