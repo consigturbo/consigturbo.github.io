@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="f9b2227ec9">
+<meta name="app-versao" content="432d7ad303">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -303,6 +303,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
   <div class="dh"><div><h2>Conferir colunas</h2><p class="sub" id="mapInfo"></p></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
   <div class="db">
     <div class="map" id="mapGrid"></div>
+    <label class="ck"><input type="checkbox" id="impTel" checked> Importar só clientes com telefone</label>
     <div id="prevBox"></div>
     <div id="impProg" hidden><div class="prog"><div id="progBar"></div></div><p class="note" id="progTxt"></p></div>
   </div>
@@ -1017,29 +1018,40 @@ function openMap(){
   $('mapInfo').textContent=`${cvGet(p.conv).n} · ${p.file} · aba "${p.sheet}" · ${p.data.length.toLocaleString('pt-BR')} linhas`;
   const ex=i=>{const v=p.data.find(r=>r[i]!==''&&r[i]!=null)?.[i];return v==null?'':' — ex.: '+showVal(v).slice(0,28)};
   $('mapGrid').innerHTML=fieldsOf(p.conv).map(f=>`<label for="m_${f.k}">${f.l}</label><select class="inp" id="m_${f.k}" data-k="${f.k}"><option value="">(não usar)</option>${p.head.map((h,i)=>`<option value="${i}"${p.map[f.k]===i?' selected':''}>${esc(h+ex(i))}</option>`).join('')}</select>`).join('');
-  prev();$('impProg').hidden=true;$('bGo').disabled=false;$('bGo').textContent=`Importar ${p.data.length.toLocaleString('pt-BR')} clientes`;
+  $('impTel').checked=true;$('impProg').hidden=true;prev();
   $('dMap').showModal();
 }
-$('mapGrid').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value;if(v==='')delete pending.map[k];else pending.map[k]=+v;prev()});
-function build(r,p){
+$('mapGrid').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.value,fora=pending.fora=pending.fora||new Set();if((k==='tel'||k==='tel2')&&pending.map[k]!=null)fora.add(pending.map[k]);if(v==='')delete pending.map[k];else{pending.map[k]=+v;fora.delete(+v)}prev()});
+$('impTel').onchange=()=>{if(pending)prev()};
+// telefones da linha: a coluna escolhida primeiro, depois as outras colunas de telefone (DDD separado também vale)
+const fone=v=>{const d=phone(v);return d&&/^[1-9]{2}/.test(d)&&!/^(\d)\1+$/.test(d.slice(2))?d:''};
+const colsTel=p=>{const h=p.head.map(norm),uso=new Set(Object.entries(p.map).filter(([k])=>k!=='tel'&&k!=='tel2').map(([,i])=>i));
+  const ok=h.map((x,i)=>!uso.has(i)&&!p.fora?.has(i)&&/telef|\btel|celular|\bcel\b|\bcel ?\d|fone|whats|\bzap|\bmovel|^ddd/.test(x)&&!/orgao|empresa|banco|tipo|operadora|status|qtd|quant|data/.test(x)&&!NAOCLI.test(x));
+  return[...new Set([p.map.tel,p.map.tel2,...ok.map((v,i)=>v?i:null)])].filter(i=>i!=null)};
+const telsDe=(r,p)=>{const l=[];for(const i of colsTel(p)){const v=String(r[i]??''),ant=i?String(r[i-1]??'').replace(/\D/g,'').replace(/^0+/,''):'',ddd=i&&/^ddd/.test(norm(p.head[i-1]))&&ant.length===2?ant:'';
+  for(const x of v.split(/[\/;,|\n]/)){const d=x.replace(/\D/g,'');l.push(fone(ddd&&(d.length===8||d.length===9)?ddd+d:x))}}
+  return[...new Set(l.filter(Boolean))]};
+function build(r,p,leve){
   const g=k=>p.map[k]!=null?r[p.map[k]]:'';
-  const raw={};p.head.forEach((h,i)=>{if(r[i]!==''&&r[i]!=null&&(p.conv==='clt'||!NAOCLI.test(norm(h))))raw[h]=showVal(r[i])});
-  const o={nome:String(g('nome')||'').trim(),tel:phone(g('tel')),tel2:phone(g('tel2')),cpf:String(g('cpf')||'').replace(/\D/g,''),empresa:String(g('empresa')||'').trim(),banco:String(g('banco')||'').trim(),valor:num(g('valor')),liberado:num(g('liberado')),margem:num(g('margem')),parcela:num(g('parcela')),prazo:num(g('prazo')),taxa:showVal(g('taxa')).trim(),data:toDate(g('data')),situacao:String(g('situacao')||'').trim(),raw};
-  if(!o.tel&&o.tel2){o.tel=o.tel2;o.tel2=''}
+  const raw={},ts=telsDe(r,p);if(!leve)p.head.forEach((h,i)=>{if(r[i]!==''&&r[i]!=null&&(p.conv==='clt'||!NAOCLI.test(norm(h))))raw[h]=showVal(r[i])});
+  const o={nome:String(g('nome')||'').trim(),tel:ts[0]||'',tel2:ts[1]||'',cpf:String(g('cpf')||'').replace(/\D/g,''),empresa:String(g('empresa')||'').trim(),banco:String(g('banco')||'').trim(),valor:num(g('valor')),liberado:num(g('liberado')),margem:num(g('margem')),parcela:num(g('parcela')),prazo:num(g('prazo')),taxa:showVal(g('taxa')).trim(),data:toDate(g('data')),situacao:String(g('situacao')||'').trim(),raw};
+  if(ts.length>2)o.tels=ts.slice(0,12);
   if(p.conv!=='clt'){o.conv=p.conv;fieldsOf(p.conv).filter(f=>XF[f.k]).forEach(f=>{o[f.k]=f.num?num(g(f.k)):f.data?toDate(g(f.k)):showVal(g(f.k)).trim()})}
   const pre=p.conv==='clt'?'c':p.conv+'_',suf=p.conv==='clt'?'':String(o.nb||o.mat||'').replace(/\W/g,'');
   o.id=pre+(o.cpf?o.cpf.padStart(11,'0'):(o.tel||'x')+'_'+norm(o.nome).replace(/[^a-z]/g,'').slice(0,16))+(suf?'_'+suf:'');
   return o;
 }
 function prev(){
-  const p=pending,s=p.data.slice(0,3).map(r=>build(r,p));
-  const semTel=p.data.filter(r=>!phone(p.map.tel!=null?r[p.map.tel]:'')).length;
-  $('prevBox').innerHTML=`<p class="note" style="margin:0 0 6px">Prévia</p><table><tbody>${s.map(o=>`<tr><td><b>${esc(o.nome||'—')}</b><br><span class="note">${esc(fmtTel(o.tel)||'sem telefone')}</span></td><td>Tomado ${brl(o.valor)}<br><span class="note">Margem ${brl(o.margem)} · Liberado ${brl(o.liberado)}</span></td><td>${esc(o.banco)}<br><span class="note">${fmtDate(o.data)}</span></td></tr>`).join('')}</tbody></table>`+(semTel?`<p class="note" style="color:var(--warn)">${semTel} linhas sem telefone válido: entram na base, mas sem botão de WhatsApp.</p>`:'');
+  const p=pending,so=$('impTel').checked,com=new Map(),s=[];
+  for(const r of p.data){const o=build(r,p,true);com.set(o.id,com.get(o.id)||!!o.tel);if(s.length<3&&(o.tel||!so))s.push(o)}
+  const n=[...com.values()].filter(Boolean).length,semTel=com.size-n,vai=so?n:com.size;
+  $('bGo').disabled=!vai;$('bGo').textContent=vai?`Importar ${nfi(vai)} clientes`:'Nenhum cliente com telefone';
+  $('prevBox').innerHTML=`<p class="note" style="margin:0 0 6px">Prévia</p><table><tbody>${s.map(o=>`<tr><td><b>${esc(o.nome||'—')}</b><br><span class="note">${esc(fmtTel(o.tel)||'sem telefone')}</span></td><td>Tomado ${brl(o.valor)}<br><span class="note">Margem ${brl(o.margem)} · Liberado ${brl(o.liberado)}</span></td><td>${esc(o.banco)}<br><span class="note">${fmtDate(o.data)}</span></td></tr>`).join('')}</tbody></table>`+(semTel?`<p class="note" style="color:var(--warn)">${so?`<b>${nfi(n)}</b> com telefone entram. <b>${nfi(semTel)}</b> sem telefone válido com DDD ficam de fora. Quem já está na base com telefone continua com o número que tem.`:`${nfi(semTel)} clientes sem telefone válido: entram na base, mas sem botão de WhatsApp.`}</p>`:'');
 }
 $('bGo').onclick=async()=>{
   const p=pending;if(!p)return;
   if(p.map.nome==null&&p.map.tel==null){toast('Escolha ao menos a coluna de nome ou telefone');return}
-  const list=p.data.map(r=>build(r,p)),byId={},velho=new Map(all.map(r=>[r.id,r]));
+  const so=$('impTel').checked;let semT=0;const list=p.data.map(r=>build(r,p)),byId={},velho=new Map(all.map(r=>[r.id,r]));
   if(!demo&&db?.banco&&parcialC(p.conv)){const f=[...new Set(list.map(o=>o.id))].filter(i=>!velho.has(i));$('bGo').disabled=true;$('impProg').hidden=false;
     try{(await db.banco.ids(f,(n,t)=>{$('progBar').style.width=n/t*100+'%';$('progTxt').textContent=`Conferindo quem já está na base: ${nfi(n)} de ${nfi(t)}…`})).forEach(d=>velho.set(d.id,fix({...d.data,id:d.id})))}
     catch(e){$('bGo').disabled=false;$('progTxt').textContent='Não consegui conferir a base. Nada foi importado, tente de novo.';return}}
@@ -1048,13 +1060,19 @@ $('bGo').onclick=async()=>{
   for(const [id,g] of Object.entries(groups)){
     g.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
     const o={...(g.find(x=>!dead(x))||g[0])};
-    if(o.conv)for(const k of ['nome','tel','tel2','nasc'])if(!o[k])o[k]=g.find(x=>x[k])?.[k]||'';
+    if(o.conv)for(const k of ['nome','nasc'])if(!o[k])o[k]=g.find(x=>x[k])?.[k]||'';
     o.hist=g.slice(0,15).map(x=>({d:x.data,b:x.banco,v:x.valor,s:x.situacao}));o.nContr=g.length;
     const old=velho.get(id);
-    if(old){if(old.higEm||old.telEm){o.tel=old.tel||o.tel;o.tel2=old.tel2||o.tel2}for(const k in old)if(o[k]==null||o[k]==='')o[k]=old[k];o.st=old.st;o.nota=old.nota;o.ult=old.ult;if(o.margem==null)o.margem=old.margem??null;if(o.liberado==null)o.liberado=old.liberado??null}
+    // junta os números de todas as linhas do cliente e nunca perde os que já estavam na base
+    const nv=[o,...g].flatMap(x=>[x.tel,x.tel2,...(x.tels||[])]),vl=old?[old.tel,old.tel2,...(old.tels||[])]:[];
+    const ts=[...new Set((old?.higEm||old?.telEm?[...vl,...nv]:[...nv,...vl]).filter(Boolean))].slice(0,12);
+    o.tel=ts[0]||'';o.tel2=ts[1]||'';if(ts.length>2)o.tels=ts;else delete o.tels;
+    if(so&&!o.tel){semT++;continue}
+    if(old){for(const k in old)if(o[k]==null||o[k]==='')o[k]=old[k];o.st=old.st;o.nota=old.nota;o.ult=old.ult;if(o.margem==null)o.margem=old.margem??null;if(o.liberado==null)o.liberado=old.liberado??null}
     byId[id]=o;
   }
   const uniq=Object.values(byId);
+  if(!uniq.length){$('bGo').disabled=false;$('impProg').hidden=true;toast('Nenhum cliente com telefone nessa planilha');return}
   if(demo){demo=false;all=[]}
   if(!db){all=uniq;demo=true;render();$('dMap').close();toast('Sem armazenamento: base aberta só nesta tela');return}
   $('bGo').disabled=true;$('impProg').hidden=false;
@@ -1063,7 +1081,7 @@ $('bGo').onclick=async()=>{
   const worker=async()=>{while(i<uniq.length){const o=uniq[i++];try{await save(o)}catch(e){fail++}done++;if(done%10===0||done===uniq.length)step()}};
   step();await Promise.all(Array.from({length:6},worker));
   $('dMap').close();pending=null;shown=60;db.refresh?.();
-  toast(`${(uniq.length-fail).toLocaleString('pt-BR')} clientes importados${fail?', '+fail+' falharam':''}`);
+  toast(`${(uniq.length-fail).toLocaleString('pt-BR')} clientes importados${semT?', '+nfi(semT)+' sem telefone ficaram de fora':''}${fail?', '+fail+' falharam':''}`);
 };
 
 /* ---------- demo ---------- */
