@@ -375,7 +375,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
       <span class="note" id="higExpMsg"></span>
     </div>
     <div class="step"><b>2. Importar o retorno</b>
-      <p class="note" style="margin:0">Excel ou CSV com uma coluna de CPF e uma ou mais colunas de telefone (DDD separado também funciona).</p>
+      <p class="note" style="margin:0">Excel ou CSV com uma coluna de CPF e uma ou mais colunas de telefone (DDD separado também funciona). Se tiver uma coluna WhatsApp, só entram os números marcados com <b>Sim (S)</b>; quem não tiver nenhum Sim mantém o telefone atual.</p>
       <div class="row"><button class="btn" type="button" id="higImp">Escolher arquivo de retorno</button></div>
       <label class="ck"><input type="checkbox" id="higRep" checked> Usar o telefone higienizado como principal (o antigo fica guardado)</label>
       <div id="higRes"></div>
@@ -1319,7 +1319,7 @@ $('fileHig').onchange=async e=>{
   if(typeof XLSX==='undefined'){toast('Leitor de planilha ainda carregando, tente de novo');return}
   try{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true});
-    const byCpf={};let found=0,lines=0,cpfCol=-1;
+    const byCpf={};let found=0,lines=0,cpfCol=-1,temWa=false;
     for(const n of wb.SheetNames){
       const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
       let h=0;for(let i=0;i<Math.min(15,aoa.length);i++){if(aoa[i].some(c=>/cpf/i.test(String(c)))){h=i;break}}
@@ -1327,25 +1327,29 @@ $('fileHig').onchange=async e=>{
       let ci=head.findIndex(x=>/cpf/.test(x));
       if(ci<0){ci=(aoa[0]||[]).findIndex((c,i)=>aoa.slice(0,20).filter(r=>String(r[i]).replace(/\D/g,'').length===11||String(r[i]).replace(/\D/g,'').length===10).length>=Math.min(5,aoa.length-1));if(ci<0)continue;}
       cpfCol=ci;
-      const telCols=[];head.forEach((x,i)=>{if(i===ci)return;if(/^ddd/.test(x)&&i+1<head.length){telCols.push([i,i+1]);return}if(/^ddd/.test(head[i-1]||''))return;if(/(tel|cel|fone|whats|movel|fixo|contato|numero)/.test(x)&&!/(cpf|data|tipo|operadora|status|email|qtd|quant|conta|agencia)/.test(x))telCols.push([-1,i])});
+      const waCol=head.findIndex(x=>/whats|zap/.test(x));if(waCol>=0)temWa=true;
+      const telCols=[];head.forEach((x,i)=>{if(i===ci||i===waCol)return;if(/^ddd/.test(x)&&i+1<head.length){telCols.push([i,i+1]);return}if(/^ddd/.test(head[i-1]||''))return;if(/(tel|cel|fone|movel|fixo|contato|numero)/.test(x)&&!/(cpf|data|tipo|operadora|status|email|qtd|quant|conta|agencia)/.test(x))telCols.push([-1,i])});
       for(const r of data){
         const c=cpf11(r[ci]);if(!c)continue;lines++;
         const ts=telCols.map(([d,i])=>phone((d>=0?String(r[d]):'')+String(r[i]??''))).filter(Boolean);
-        if(!byCpf[c])byCpf[c]=[];byCpf[c].push(...ts);
+        const sim=waCol<0||/^s/.test(norm(String(r[waCol])));
+        if(!byCpf[c])byCpf[c]={sim:[],todos:[]};
+        byCpf[c].todos.push(...ts);if(sim)byCpf[c].sim.push(...ts);
       }
     }
     if(cpfCol<0){$('higRes').innerHTML='<p class="note" style="color:var(--bad)">Não achei a coluna de CPF nesse arquivo.</p>';return}
     $('higRes').innerHTML='<p class="note" role="status">Lendo a base inteira…</p>';const base=await baseToda('',(n,t)=>{$('higRes').firstElementChild.textContent=lendo(n,t)});
     const idx={};base.forEach(r=>{const c=cpf11(r.cpf);if(c)(idx[c]=idx[c]||[]).push(r)});
-    const upd=[];let semTel=0,nao=0;
-    for(const [c,ts0] of Object.entries(byCpf)){
+    const upd=[];let semTel=0,nao=0,semWa=0;
+    for(const [c,o] of Object.entries(byCpf)){
       const r=idx[c];if(!r){nao++;continue}
-      const ts=[...new Set(ts0)].sort((a,b)=>(b.length===11&&b[2]==='9')-(a.length===11&&a[2]==='9'));
-      if(!ts.length){semTel++;continue}
+      const fonte=temWa?o.sim:o.todos;
+      const ts=[...new Set(fonte)].sort((a,b)=>(b.length===11&&b[2]==='9')-(a.length===11&&a[2]==='9'));
+      if(!ts.length){if(temWa&&o.todos.length)semWa++;else semTel++;continue}
       found++;r.forEach(x=>upd.push([x,ts]));
     }
     hig={upd};
-    $('higRes').innerHTML=`<div class="res"><div><b>${found.toLocaleString('pt-BR')}</b><span>clientes com telefone novo</span></div><div><b>${semTel.toLocaleString('pt-BR')}</b><span>CPFs sem telefone no retorno</span></div><div><b>${nao.toLocaleString('pt-BR')}</b><span>CPFs que não estão na base</span></div></div>`+
+    $('higRes').innerHTML=`<div class="res"><div><b>${found.toLocaleString('pt-BR')}</b><span>clientes com ${temWa?'WhatsApp':'telefone'} novo</span></div>${temWa?`<div><b>${semWa.toLocaleString('pt-BR')}</b><span>sem WhatsApp Sim (mantém o telefone atual)</span></div>`:''}<div><b>${semTel.toLocaleString('pt-BR')}</b><span>CPFs sem telefone no retorno</span></div><div><b>${nao.toLocaleString('pt-BR')}</b><span>CPFs que não estão na base</span></div></div>`+
       (upd.length?`<button class="btn p apply" type="button" data-apply>Aplicar telefones em ${found.toLocaleString('pt-BR')} clientes</button><table><tbody>${upd.slice(0,4).map(([r,ts])=>`<tr><th>${esc(r.nome)}<br><span class="note">${esc(fmtCpf(r.cpf))}</span></th><td>${ts.slice(0,3).map(t=>esc(fmtTel(t))).join('<br>')}${ts.length>3?`<br><span class="note">+${ts.length-3}</span>`:''}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:0">Prévia dos primeiros. Celulares entram na frente dos fixos.</p>`:'');
     $('higGo').hidden=!upd.length;$('higGo').disabled=false;$('higRes').scrollIntoView({block:'start',behavior:'smooth'});$('higGo').textContent=`Aplicar telefones em ${found.toLocaleString('pt-BR')} clientes`;
   }catch(err){$('higRes').innerHTML=`<p class="note" style="color:var(--bad)">Não consegui ler o arquivo: ${esc(err?.message||err)}</p>`}
