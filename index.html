@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="432d7ad303">
+<meta name="app-versao" content="51ddadf26b">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -440,7 +440,8 @@ const FIELDS=[
  {k:'situacao',l:'Situação na planilha',re:[/^status$/,/situac/,/status|fase/]}];
 
 /* ---------- convênios ----------
-   Cliente sem o campo conv é CLT: a base antiga continua válida sem nenhuma conversão. */
+   Cliente sem o campo conv é CLT Prospecta: a base antiga continua válida sem nenhuma conversão.
+   CLT Leilão (conv 'leilao') é outra lista com a mesma tela e as mesmas funções do CLT. */
 const XF={
  nb:{k:'nb',l:'Número do benefício',re:[/^nb$/,/(numero|num|nro|n).{0,6}benef/,/^beneficio$/,/^matricula$/]},
  esp:{k:'esp',l:'Espécie do benefício',re:[/especie/,/tipo.*benef/]},
@@ -487,18 +488,19 @@ COLS.matual={l:'Margem atual',w:.95,n:1,x:[],h:r=>inpM('margem','Margem atual')(
 COLS.maum={l:'Margem de aumento',w:1.12,n:1,x:[],h:r=>r.ofs?.aum!=null?`<span class="va">${brl(r.ofs.aum)}</span>${mostraOf(r)?libM(partes(r).aum):''}`:'—'};
 COLS.port={l:'Portabilidade',w:1.75,x:[],h:r=>{const p=partes(r).port;return p.map(x=>`<div class="pt"><b>${brl(x.valor)}</b><span>Portando com refinanciamento</span><span>${esc(x.orig||'Contrato atual')} para ${esc(x.banco)}, ${x.prazo}x de ${brl(x.parc)}</span></div>`).join('')||'<span class="note">sem oferta de portabilidade</span>'}};
 COLS.total={l:'Valor total somado',w:1.05,n:1,x:[],h:r=>`<span class="tt">${brl(soma(partes(r).l))}</span>`};
-const FIXOS=[{id:'inss',n:'INSS',c:['ultima','matual','maum','port','total'],x:['nb','esp','bloq','nasc'],fk:'banco',fl:'Todos os bancos',d:'aposentados e pensionistas'},{id:'clt',n:'CLT',c:[],fk:'banco',fl:'Todos os bancos',d:'trabalhadores com carteira assinada'}];
+const FIXOS=[{id:'inss',n:'INSS',c:['ultima','matual','maum','port','total'],x:['nb','esp','bloq','nasc'],fk:'banco',fl:'Todos os bancos',d:'aposentados e pensionistas'},{id:'clt',n:'CLT Prospecta',c:[],fk:'banco',fl:'Todos os bancos',d:'trabalhadores com carteira assinada'},{id:'leilao',n:'CLT Leilão',c:[],fk:'banco',fl:'Todos os bancos',d:'trabalhadores com carteira assinada'}];
+const ehClt=id=>id==='clt'||id==='leilao';
 let all=[],convs=[],tpls={},cfgOk=false,view={v:'geral',sub:'todos'},qg='';
 try{const w=JSON.parse(localStorage.getItem('cltView')||'null');if(w&&w.v)view={v:String(w.v),sub:String(w.sub||'todos')}}catch(e){}
 const CV=()=>[...FIXOS,...convs.map(c=>({fk:c.c.includes('vinc')?'vinc':'banco',fl:c.c.includes('vinc')?'Todos os vínculos':'Todos os bancos',d:c.g?'servidores públicos':'convênio próprio',...c,c:c.c.filter(semC)}))];
-const cvOf=r=>r.conv||'clt',cvGet=id=>CV().find(c=>c.id===id)||{id,n:'Outro convênio',c:[],fk:'banco',fl:'Todos os bancos',d:''},isClt=r=>cvOf(r)==='clt';
+const cvOf=r=>r.conv||'clt',cvGet=id=>CV().find(c=>c.id===id)||{id,n:'Outro convênio',c:[],fk:'banco',fl:'Todos os bancos',d:''},isClt=r=>ehClt(cvOf(r));
 const isGov=id=>convs.some(c=>c.id===id&&c.g);
 const cid=()=>view.v==='geral'?'':view.v==='gov'?(view.sub==='todos'?'':view.sub):view.v;
 let memo=null;const deV=(v,sub='todos')=>{if(!memo)return deV0(v,sub);const k=v+'|'+sub;return memo[k]||(memo[k]=deV0(v,sub))};
 const deV0=(v,sub='todos')=>v==='geral'?all:all.filter(r=>v==='gov'?(sub==='todos'?isGov(cvOf(r)):cvOf(r)===sub):cvOf(r)===v);
-const fieldsOf=id=>{if(id==='clt')return FIELDS;const x=[...new Set([...cvGet(id).c.flatMap(k=>COLS[k]?.x||[]),...(cvGet(id).x||['nasc'])])].sort((a,b)=>Object.keys(XF).indexOf(a)-Object.keys(XF).indexOf(b)).map(k=>XF[k]);return[...FIELDS.slice(0,2),...x,...FIELDS.slice(2).filter(f=>f.k!=='empresa')]};
+const fieldsOf=id=>{if(ehClt(id))return FIELDS;const x=[...new Set([...cvGet(id).c.flatMap(k=>COLS[k]?.x||[]),...(cvGet(id).x||['nasc'])])].sort((a,b)=>Object.keys(XF).indexOf(a)-Object.keys(XF).indexOf(b)).map(k=>XF[k]);return[...FIELDS.slice(0,2),...x,...FIELDS.slice(2).filter(f=>f.k!=='empresa')]};
 const TPL0={inss:'Olá {primeiro}, tudo bem? Aqui é da Inovar Consultoria. Seu benefício do INSS tem aproximadamente {liberado} disponível. Posso te mostrar a simulação?',x:'Olá {primeiro}, tudo bem? Aqui é da Consig Turbo. Você tem aproximadamente {liberado} disponível no consignado. Posso te mostrar a simulação?'};
-const tplId=id=>id==='clt'?tpl:tpls[id]||TPL0[id]||TPL0.x,tplOf=r=>tplId(cvOf(r));
+const tplId=id=>id==='clt'?tpl:tpls[id]||(ehClt(id)?tpl:TPL0[id]||TPL0.x),tplOf=r=>tplId(cvOf(r));
 const saveCfg=async()=>{if(!db||demo)return;if(!cfgOk)throw new Error('as configurações não carregaram, recarregue a página');await db.doc('config/geral').set({tpl,tpls,convs})};
 const marca=t=>String(t).replace(/CLT Turbo/gi,'Consig Turbo');
 let rows=[],demo=false,db=null,ready=false,shown=60,flt={q:'',st:'',banco:'',ord:'liberado'},tpl='Olá {primeiro}, tudo bem? Aqui é da Consig Turbo. Vi aqui que você tem aproximadamente {liberado} disponível no seu crédito CLT. Posso te mostrar a simulação?',cur=null,pending=null;
@@ -601,7 +603,7 @@ function pinta(){
   rows=deV(view.v,view.sub);const id=cid(),G=view.v==='geral',todos=view.v==='gov'&&!id,cf=id?cvGet(id):{id:'gov',n:'Governos',c:['orgao','vinc','margem','mc'].filter(semC),fk:'vinc',fl:'Todos os vínculos'};
   document.body.classList.toggle('vinss',id==='inss');
   $('nav').innerHTML=[{id:'geral',n:'Visão geral'},...FIXOS,{id:'gov',n:'Governos'},...convs.filter(c=>!c.g)].map(c=>`<button type="button" data-ir="${esc(c.id)}"${view.v===c.id?' aria-current="page"':''}>${esc(c.n)}${c.id==='geral'?'':` <em>${nfi(nDe(c.id))}</em>`}</button>`).join('');
-  $('tit').textContent=G?'Visão geral':cf.n;$('qg').hidden=!G||!all.length;$('geral').hidden=!G;$('tools').hidden=!id;$('bTg').hidden=id!=='clt';
+  $('tit').textContent=G?'Visão geral':cf.n;$('qg').hidden=!G||!all.length;$('geral').hidden=!G;$('tools').hidden=!id;$('bTg').hidden=!ehClt(id);
   $('subs').hidden=view.v!=='gov'||!convs.some(c=>c.g);
   $('subs').innerHTML=`<button type="button" data-sub="todos" aria-pressed="${todos}">Todos <em>${nfi(nDe('gov'))}</em></button>`+convs.filter(c=>c.g).map(c=>`<button type="button" data-sub="${esc(c.id)}" aria-pressed="${view.sub===c.id}">${esc(c.n)} <em>${nfi(nDe('gov',c.id))}</em></button>`).join('')+'<button class="add" type="button" data-novo>+ Novo governo</button>';
   if(db&&!ready&&!demo&&!falhou){['emptyBox','kpis','bar','foot','bMore','geral','subs','grid','tools'].forEach(i=>$(i).hidden=true);$('qg').hidden=true;$('nav').querySelectorAll('em').forEach(e=>e.remove());$('sub').textContent=(typeof carga==='string'&&carga)||'Carregando a base…';return}
@@ -622,7 +624,7 @@ function pinta(){
   $('kpis').innerHTML=[
    ['Clientes',nfi(N),`${(cnt.novo||0).toLocaleString('pt-BR')} ainda sem contato`],
    ['Valor aprox. a liberar',brlK(lib),comL?`${comL.toLocaleString('pt-BR')} clientes com valor preenchido`:'digite na lista, cliente a cliente'],
-   id!=='clt'?['Para retornar',nfi(cnt.retornar||0),`${nfi(cnt.interessado||0)} interessados`]:['Valor tomado (pagos)',brlK(tomado),comV?`${comV.toLocaleString('pt-BR')} contratos${parc?' abertos':''} · ticket ${brl(tomado/comV)}`:''],
+   !ehClt(id)?['Para retornar',nfi(cnt.retornar||0),`${nfi(cnt.interessado||0)} interessados`]:['Valor tomado (pagos)',brlK(tomado),comV?`${comV.toLocaleString('pt-BR')} contratos${parc?' abertos':''} · ticket ${brl(tomado/comV)}`:''],
    ['Trabalhados',Math.round(trab/N*100)+'%',`${trab.toLocaleString('pt-BR')} de ${nfi(N)} · ${fech} fechados`]
   ].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${esc(b)}</b><i>${esc(c)}</i></div>`).join('')+
   (id==='inss'?'':`<div class="kpi" style="grid-column:1/-1"><span>Funil de contato</span><div class="funnel">${STS.filter(s=>cnt[s.k]).map(s=>`<div title="${s.l}: ${cnt[s.k]}" style="flex:${cnt[s.k]};background:${s.fg}"></div>`).join('')}</div><div class="meta" style="margin-top:8px">${STS.filter(s=>cnt[s.k]).map(s=>`<span><b style="color:${s.fg}">●</b> ${s.l} <b>${cnt[s.k]}</b></span>`).join('')}</div></div>`);
@@ -636,8 +638,8 @@ function pinta(){
   $('fBanco').hidden=!bancos.length;$('ord').value=flt.ord;
   const l=filtered();
   const cs=(id==='inss'?cf.c:[...cf.c,'liberado']).map(k=>COLS[k]).filter(Boolean);
-  if(id==='clt')$('grid').style.removeProperty('--g');else $('grid').style.setProperty('--g',[id==='inss'?'minmax(252px,1.7fr)':'minmax(0,1.7fr)','minmax(0,1.15fr)',...cs.map(c=>`minmax(0,${c.w}fr)`),id==='inss'?'var(--ac)':'minmax(0,1.3fr)'].join(' '));
-  $('grid').innerHTML=l.length?(id==='clt'?'<div class="lh"><span>'+SALL+'Cliente</span><span>CPF</span><span>Última proposta</span><span class="n">Valor tomado</span><span>Banco</span><span class="n">Margem atual</span><span class="n">Valor aprox. liberado</span><span>Contato</span></div>':`<div class="lh"><span>${SALL}Cliente</span><span>CPF</span>${cs.map(c=>`<span class="${c.n?'n':''}">${c.l}</span>`).join('')}<span>Contato</span></div>`)+l.slice(0,shown).map(r=>card(r,id==='clt'?null:cs,todos)).join(''):`<p class="note" style="padding:16px;margin:0">${bq.st==='indo'?'Procurando na base inteira…':bq.st==='erro'?'Não consegui procurar no banco. Apague e digite de novo.':'Nenhum cliente com esses filtros.'}</p>`;
+  if(ehClt(id))$('grid').style.removeProperty('--g');else $('grid').style.setProperty('--g',[id==='inss'?'minmax(252px,1.7fr)':'minmax(0,1.7fr)','minmax(0,1.15fr)',...cs.map(c=>`minmax(0,${c.w}fr)`),id==='inss'?'var(--ac)':'minmax(0,1.3fr)'].join(' '));
+  $('grid').innerHTML=l.length?(ehClt(id)?'<div class="lh"><span>'+SALL+'Cliente</span><span>CPF</span><span>Última proposta</span><span class="n">Valor tomado</span><span>Banco</span><span class="n">Margem atual</span><span class="n">Valor aprox. liberado</span><span>Contato</span></div>':`<div class="lh"><span>${SALL}Cliente</span><span>CPF</span>${cs.map(c=>`<span class="${c.n?'n':''}">${c.l}</span>`).join('')}<span>Contato</span></div>`)+l.slice(0,shown).map(r=>card(r,ehClt(id)?null:cs,todos)).join(''):`<p class="note" style="padding:16px;margin:0">${bq.st==='indo'?'Procurando na base inteira…':bq.st==='erro'?'Não consegui procurar no banco. Apague e digite de novo.':'Nenhum cliente com esses filtros.'}</p>`;
   mostraSel();
   const mb=l.length<=shown&&podeMais();$('bMore').hidden=l.length<=shown&&!mb;$('bMore').disabled=!!maisSt;$('bMore').textContent=maisSt?'Buscando no banco…':mb?'Buscar mais clientes no banco':`Mostrar mais (${nfi(l.length-shown)} restantes)`;
   $('footTxt').textContent=flt.q&&bq.st==='indo'?'Procurando na base inteira…':flt.q&&bq.st==='erro'?'Não consegui procurar no banco. Apague e digite de novo.':`Mostrando ${nfi(Math.min(shown,l.length))} de ${nfi(l.length)} ${parc&&!flt.q?'abertos':'filtrados'}${flt.q&&bq.st==='ok'&&bq.off<bq.n?`, ${nfi(bq.n)} encontrados no banco`:''}`;
@@ -884,7 +886,7 @@ const TRAB='data->>st.neq.novo,data->>liberado.not.is.null,data->>margem.not.is.
 const recentes=q=>q.order('data->>data',{ascending:false,nullsFirst:false}).order('id');
 const linhas=()=>SB.from(CL).select('id,data');
 const conta=async f=>(await tenta(()=>f(SB.from(CL).select('id',{count:'exact',head:true})))).count||0;
-const idsConv=async()=>{const{data}=await tenta(()=>SB.from('clt_config').select('data').eq('id','geral').maybeSingle());return['inss','clt',...(data?.data?.convs||[]).map(c=>c.id)]};
+const idsConv=async()=>{const{data}=await tenta(()=>SB.from('clt_config').select('data').eq('id','geral').maybeSingle());return[...FIXOS.map(c=>c.id),...(data?.data?.convs||[]).map(c=>c.id)]};
 const totais=async()=>{const cs=await idsConv(),conv={};await Promise.all(cs.map(async c=>{const[n,tel]=await Promise.all([conta(q=>doConv(q,c)),conta(q=>comTel(doConv(q,c),true))]);conv[c]={n,tel}}));return{conv}};
 // abre com os trabalhados + até 10 mil por convênio; entrega o começo logo e completa em seguida
 const abre=async junto=>{
@@ -1033,7 +1035,7 @@ const telsDe=(r,p)=>{const l=[];for(const i of colsTel(p)){const v=String(r[i]??
   return[...new Set(l.filter(Boolean))]};
 function build(r,p,leve){
   const g=k=>p.map[k]!=null?r[p.map[k]]:'';
-  const raw={},ts=telsDe(r,p);if(!leve)p.head.forEach((h,i)=>{if(r[i]!==''&&r[i]!=null&&(p.conv==='clt'||!NAOCLI.test(norm(h))))raw[h]=showVal(r[i])});
+  const raw={},ts=telsDe(r,p);if(!leve)p.head.forEach((h,i)=>{if(r[i]!==''&&r[i]!=null&&(ehClt(p.conv)||!NAOCLI.test(norm(h))))raw[h]=showVal(r[i])});
   const o={nome:String(g('nome')||'').trim(),tel:ts[0]||'',tel2:ts[1]||'',cpf:String(g('cpf')||'').replace(/\D/g,''),empresa:String(g('empresa')||'').trim(),banco:String(g('banco')||'').trim(),valor:num(g('valor')),liberado:num(g('liberado')),margem:num(g('margem')),parcela:num(g('parcela')),prazo:num(g('prazo')),taxa:showVal(g('taxa')).trim(),data:toDate(g('data')),situacao:String(g('situacao')||'').trim(),raw};
   if(ts.length>2)o.tels=ts.slice(0,12);
   if(p.conv!=='clt'){o.conv=p.conv;fieldsOf(p.conv).filter(f=>XF[f.k]).forEach(f=>{o[f.k]=f.num?num(g(f.k)):f.data?toDate(g(f.k)):showVal(g(f.k)).trim()})}
@@ -1257,7 +1259,7 @@ $('grid').addEventListener('change',e=>{
   if(tot){fix(r);const c=i.closest('.c'),t=c.querySelector('.tt'),l=c.querySelector('.lbx');if(t)t.textContent=brl(r.liberado||0);if(l)l.innerHTML=libA(r);const w=c.querySelector('[data-act=wa]');if(w)w.href=waLink(r)}
   save(r).then(()=>toast(tot?'Margem salva. Total: '+brl(r.liberado||0):i.dataset.f==='liberado'?'Valor liberado salvo':'Margem salva')).catch(x=>toast('Falhou ao salvar: '+(x?.message||x)));
 });
-$('grid').addEventListener('paste',e=>{const i=e.target.closest?.('.mi');if(!i)return;const t=e.clipboardData?.getData('text')||'';if(cid()==='clt'&&/[a-zà-ú]{3}/i.test(t)){e.preventDefault();e.stopPropagation();const r=rows.find(x=>x.id===i.closest('.c').dataset.id);openTg(r).then(()=>{$('tgTxt').value=t;$('tgTxt').dispatchEvent(new Event('input'))})}},true);
+$('grid').addEventListener('paste',e=>{const i=e.target.closest?.('.mi');if(!i)return;const t=e.clipboardData?.getData('text')||'';if(ehClt(cid())&&/[a-zà-ú]{3}/i.test(t)){e.preventDefault();e.stopPropagation();const r=rows.find(x=>x.id===i.closest('.c').dataset.id);openTg(r).then(()=>{$('tgTxt').value=t;$('tgTxt').dispatchEvent(new Event('input'))})}},true);
 $('grid').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('mi')){e.preventDefault();const all=[...$('grid').querySelectorAll('.mi[data-f="'+e.target.dataset.f+'"]')];e.target.blur();all[all.indexOf(e.target)+1]?.focus()}});
 $('grid').addEventListener('focusout',e=>{if(e.target.classList?.contains('mi'))setTimeout(()=>{if(!digitando())render()},400)});
 /* ---------- seleção de clientes ---------- */
