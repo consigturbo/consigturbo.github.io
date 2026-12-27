@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="5b1068d8c8">
+<meta name="app-versao" content="be266b6f84">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -344,7 +344,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileRob" accept=".csv,.txt,image/png,image/jpeg,image/webp" multiple hidden>
 <input type="file" id="fileBkp" accept=".json" hidden>
-<div class="pbar" id="sbar" role="region" aria-label="Clientes selecionados" hidden><span id="sbarT" aria-live="polite"></span><button class="btn sm" type="button" id="selTela">Marcar todos da tela</button><button class="btn sm" type="button" id="selLimpa">Limpar</button><button class="btn sm" type="button" id="selCsv" style="background:#fff;color:var(--acc);border-color:#fff">Gerar CSV</button></div>
+<div class="pbar" id="sbar" role="region" aria-label="Clientes selecionados" hidden><span id="sbarT" aria-live="polite"></span><button class="btn sm" type="button" id="selTela">Marcar todos da tela</button><button class="btn sm" type="button" id="selLimpa">Limpar</button><button class="btn sm" type="button" id="selSim" style="background:#fff;color:var(--acc);border-color:#fff" hidden>Simular selecionados</button><button class="btn sm" type="button" id="selCsv" style="background:#fff;color:var(--acc);border-color:#fff">Gerar CSV</button></div>
 <div class="pbar" id="pbar" hidden><span id="pbarT"></span><button class="btn sm" type="button" id="pbarSim" hidden>Simular no robô</button><button class="btn sm" type="button" id="pbarTxt">Colar texto</button><button class="btn sm" type="button" id="pbarImg">Escolher imagem</button><button class="btn sm" type="button" id="pbarX">Cancelar</button></div>
 <dialog id="dTg">
   <div class="dh"><div><h2>Colar consulta do Telegram</h2><p class="sub">Cole a resposta inteira do bot. Eu acho o cliente pelo nome e leio margem, valor liberado, empregador, tempo de empresa e cargo.</p></div><button class="x" type="button" data-close aria-label="Fechar">×</button></div>
@@ -790,8 +790,11 @@ const nomeOf=x=>x.k==='port'?`Portabilidade${x.orig?' do '+x.orig:''} para o ${x
 const totMsg=(r,l)=>`Olá ${fill('{primeiro}',r)}, tudo bem? Aqui é da Inovar Consultoria. Fiz a sua simulação do INSS e, somando tudo, você pode receber ${brl(soma(l))}:\n\n${l.map(x=>`• ${nomeOf(x)}: ${brl(x.valor)}, em ${x.prazo}x de ${brl(x.parc)}`).join('\n')}\n\nValores sujeitos à aprovação do banco. Posso te explicar?`;
 const ofWa=(r,x,txt)=>r.tel?`<a class="btn wa" href="https://wa.me/55${esc(r.tel)}?text=${encodeURIComponent(ofMsg(r,x))}" target="_blank" rel="noopener" data-a="1" title="Mandar esta oferta no WhatsApp" aria-label="Mandar a oferta de ${esc(brl(x.valor))} do ${esc(x.banco)} no WhatsApp">${IWA}${txt||''}</a>`:'';
 const roboOn=()=>!!robo&&Date.now()-Date.parse(robo.em)<150000;
-const simTxt=r=>{const s=sims[r.id];return!s?'':s.st==='pendente'?(roboOn()?(robo.limite?'Na fila. O robô bateu o limite de hoje':'Na fila do robô…'):'Na fila. Robô desligado'):s.st==='rodando'?'Simulando no Telegram…':s.st==='erro'?'Não deu certo':''};
-const simAtiva=r=>['pendente','rodando'].includes(sims[r.id]?.st);
+// Pedido do CLT usa estado próprio (pendente_clt): só o robô 2.1 em diante sabe consultar o CLT
+const roboVelho=r=>isLei(r)&&roboOn()&&!(parseFloat(robo.versao)>=2.1);
+const naFila=s=>s?.st==='pendente'||s?.st==='pendente_clt';
+const simTxt=r=>{const s=sims[r.id];return!s?'':naFila(s)?(roboVelho(r)?'Na fila. Reabra o robô':roboOn()?(robo.limite?'Na fila. O robô bateu o limite de hoje':'Na fila do robô…'):'Na fila. Robô desligado'):s.st==='rodando'?'Simulando no Telegram…':s.st==='erro'?'Não deu certo':''};
+const simAtiva=r=>naFila(sims[r.id])||sims[r.id]?.st==='rodando';
 const podeSim=()=>!!db?.sims&&!demo;
 const mostraOf=r=>!simTxt(r)&&ofLista(r.ofs).length>0;
 function ofBtn(r){
@@ -810,10 +813,15 @@ const salvaTel=async r=>{const t=phone(telEd.v);if(!t){telEd.m='Digite o DDD e o
   l.forEach(x=>{x.tels=[...new Set([t,x.tel,x.tel2,...(x.tels||[])].filter(Boolean))].slice(0,12);x.tel=t;x.tel2=x.tels[1]||'';x.telEm=now()});
   try{await Promise.all(l.map(save));l.forEach((x,i)=>{const c=tot?.conv[cvOf(x)];if(c&&!antes[i].tel&&!antes[i].tel2)c.tel++});telEd=null;render();toast('Telefone atualizado: '+fmtTel(t))}catch(x){l.forEach((y,i)=>Object.assign(y,antes[i]));if(telEd){telEd.m='Não salvou: '+(x?.message||x);render()}}};
 const acoes=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a>`:''}${mostraOf(r)?'<button class="btn sm ofv" type="button" data-act="of">Ver ofertas</button>'+(partes(r).l.length?'<button class="btn sm ofban" type="button" data-act="ban">Gerar banner</button>':''):''}</span>`;
-const acLei=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a>`:''}<button class="btn sm ofv" type="button" data-act="tg">Colar consulta</button>${temOfc(r)?'<button class="btn sm ofban" type="button" data-act="ban">Gerar banner</button>':''}</span>${temOfc(r)?`<span class="lbm">${r.ofc.l.length>1?r.ofc.l.length+' ofertas, até':'1 oferta de'} <b>${brl(r.liberado)}</b></span>`:''}`;
+const acLei=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" href="${esc(waLink(r))}" target="_blank" rel="noopener" data-act="wa" title="WhatsApp" aria-label="WhatsApp de ${esc(r.nome)}">${IWA}<span class="bl">WhatsApp</span></a><a class="btn sm call" href="tel:+55${esc(r.tel)}" data-act="call" title="Ligar" aria-label="Ligar para ${esc(r.nome)}">${ITEL}<span class="bl">Ligar</span></a>`:''}${simTxt(r)?`<button class="btn sm ofv" type="button" data-act="of">${esc(simTxt(r))}</button>`:temOfc(r)?'<button class="btn sm ofv" type="button" data-act="of">Ver ofertas</button>':r.semOferta?'<button class="btn sm ofv" type="button" data-act="of">Sem oferta, ver consulta</button>':podeSim()&&cpf11(r.cpf)?'<button class="btn sm ofban" type="button" data-act="sim">Simular ofertas</button>':'<button class="btn sm ofv" type="button" data-act="tg">Colar consulta</button>'}${temOfc(r)&&!simTxt(r)?'<button class="btn sm ofban" type="button" data-act="ban">Gerar banner</button>':''}</span>${temOfc(r)?`<span class="lbm">${r.ofc.l.length>1?r.ofc.l.length+' ofertas, até':'1 oferta de'} <b>${brl(r.liberado)}</b></span>`:''}`;
 function drawLei(r){
-  const E=$('cOf'),l=r.ofc?.l||[];E.hidden=false;$('dCli').classList.remove('comof');
-  E.innerHTML=`<div class="oh"><b>Ofertas dos bancos</b><span class="row">${r.ofc?`<span class="note">Atualizado em ${fmtDate(r.ofc.em.slice(0,10))} às ${esc(r.ofc.em.slice(11))}</span>`:''}<button class="btn sm${l.length?' p':''}" type="button" data-of="banner">${l.length?'Gerar banner':'Digitar ofertas'}</button></span></div>`+(l.length?`<div class="ocard">${l.map(x=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small><small><b>${esc(x.banco)}</b></small></div></div>`).join('')}</div>`:`<div class="ost">${r.semOferta?'Nenhum banco trouxe oferta na última consulta.':'Cole abaixo a resposta do robô ou digite as ofertas para gerar o banner.'}</div>`);
+  const E=$('cOf'),l=r.ofc?.l||[],s=sims[r.id],at=simAtiva(r),pode=podeSim()&&cpf11(r.cpf);E.hidden=false;$('dCli').classList.remove('comof');
+  E.innerHTML=`<div class="oh"><b>Ofertas dos bancos</b><span class="row">${r.ofc?`<span class="note">Atualizado em ${fmtDate(r.ofc.em.slice(0,10))} às ${esc(r.ofc.em.slice(11))}</span>`:''}${at?(naFila(s)?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):pode?`<button class="btn sm${l.length?'':' p'}" type="button" data-of="sim">${r.ofc||s?'Simular de novo':'Simular ofertas'}</button>`:''}<button class="btn sm${l.length?' p':''}" type="button" data-of="banner">${l.length?'Gerar banner':'Digitar ofertas'}</button></span></div>`
+  +(at?`<div class="ost" role="status">${s.st==='rodando'?'O robô está consultando os bancos no Telegram. O resultado aparece aqui sozinho, em alguns minutos.':roboVelho(r)?'Pedido guardado. O robô aberto é a versão antiga: feche a janela dele e abra de novo o ROBO INSS na Área de Trabalho.':!roboOn()?'Pedido guardado. O robô está desligado: abra o ROBO INSS na Área de Trabalho do computador. Ele atende o INSS e o CLT Leilão.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`:'')
+  +(s?.st==='erro'?`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`:'')
+  +(r.ofc?.aviso?`<div class="ost bad">Atenção: o bot respondeu com o nome ${esc(r.ofc.aviso)}, diferente do cadastro. Confira o CPF antes de ofertar.</div>`:'')
+  +(l.length?`<div class="ocard">${l.map(x=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small><small><b>${esc(x.banco)}</b></small></div></div>`).join('')}</div>`:`<div class="ost">${r.semOferta?'Nenhum banco trouxe oferta na última consulta.':pode?(at?'As ofertas aparecem aqui quando a consulta terminar.':'Clique em Simular ofertas: o robô consulta o CPF em todos os bancos e preenche margem, empregador e ofertas.'):'Cole abaixo a resposta do robô ou digite as ofertas para gerar o banner.'}</div>`)
+  +(r.tg?.txt?`<details class="onao"><summary>Resposta completa do bot</summary><pre>${esc(r.tg.txt)}</pre></details>`:'');
 }
 function drawOf(r){
   if(isLei(r)){drawLei(r);return}
@@ -843,12 +851,12 @@ function drawOf(r){
   E.innerHTML=h;
 }
 const redesenha=r=>{if(cur===r&&$('dCli').open)drawOf(r);if(!digitando())render()};
-async function pedeSim(r){
+async function pedeSim(r,quieto){
   if(!podeSim()){toast('O robô só funciona no link do sistema');return}
   const cpf=cpf11(r.cpf);if(!cpf){toast('Cliente sem CPF');return}
   if(simAtiva(r))return;
-  const d={cpf,nome:r.nome||'',nb:r.nb||'',st:'pendente',em:new Date().toISOString()};
-  try{await db.doc('config/sim_'+r.id).set(d);sims[r.id]=d;await olhaSims();toast(roboOn()?'Pedido enviado ao robô':'Pedido na fila. Abra o robô no computador')}catch(e){toast('Falhou ao pedir: '+(e?.message||e))}
+  const d={cpf,nome:r.nome||'',nb:r.nb||'',st:isLei(r)?'pendente_clt':'pendente',em:new Date().toISOString()};
+  try{await db.doc('config/sim_'+r.id).set(d);sims[r.id]=d;if(quieto)return true;await olhaSims();toast(roboVelho(r)?'Pedido na fila. Feche e abra o robô para atualizar':roboOn()?'Pedido enviado ao robô':'Pedido na fila. Abra o robô no computador')}catch(e){toast('Falhou ao pedir: '+(e?.message||e))}
   redesenha(r);
 }
 async function olhaSims(){
@@ -859,6 +867,8 @@ async function olhaSims(){
     for(const x of a){if(!x.id.startsWith('sim_'))continue;const id=x.id.slice(4),r=all.find(y=>y.id===id);
       if(x.data.st!=='pronto'){novo[id]=x.data;continue}
       if(!r)continue;
+      if(isLei(r)){const t=x.data.txt||'',p=parseTg(t);applyTg(r,p,t,p.margem,p.liberado);const k=nkey(p.nome),dif=k.length>=5&&nkey(r.nome).length>=5&&k!==nkey(r.nome);if(r.ofc){if(dif)r.ofc.aviso=p.nome;else delete r.ofc.aviso}
+        await save(r);await db.doc('config/'+x.id).delete();toast(`${(r.nome||'Cliente').split(' ')[0]}: ${temOfc(r)?`${r.ofc.l.length} ${r.ofc.l.length>1?'ofertas, até':'oferta de'} ${brl(r.liberado)}`:r.semOferta?'nenhum banco trouxe oferta':'consulta pronta, confira na ficha'}`);delete sims[id];redesenha(r);continue}
       const nB=x.data.bens?.length>1?x.data.bens.length:0;if(!nB&&r.bens){r.bens=null;delete r.bi}const p=nB?{ok:true}:await aplicaInss(r,x.data.txt);if(nB)await aplicaBens(r,x.data.bens);await db.doc('config/'+x.id).delete();
       const m=ofLista(r.ofs)[0];toast(`${(r.nome||'Cliente').split(' ')[0]}: ${nB?`${nB} benefícios. No que está aberto, `:''}${m?'total de '+brl(r.liberado):p.ok?'consulta pronta, sem oferta':'o bot respondeu algo diferente, confira'}`);
       delete sims[id];redesenha(r)}
@@ -1287,7 +1297,7 @@ let pasteFor=null;
 const assets={upload:async(blob,o)=>{const ty=o?.type||blob.type,id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+(ty.split('/')[1]||'png').replace('jpeg','jpg');const{error}=await SB.storage.from('clt-consultas').upload(id,blob,{contentType:ty});if(error)throw error;return{id,url:''}},delete:async id=>{await SB.storage.from('clt-consultas').remove([id]);return{deleted:true}}};
 const signImgs=async root=>{const ims=[...root.querySelectorAll('img[data-sp]')];if(!ims.length)return;const{data}=await SB.storage.from('clt-consultas').createSignedUrls(ims.map(i=>i.dataset.sp),3600);(data||[]).forEach((d,k)=>{if(d.signedUrl)ims[k].src=d.signedUrl})};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const i=document.createElement('textarea');i.value=t;i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}i.remove();return ok}};
-const setPasteFor=r=>{pasteFor=r;document.querySelectorAll('.c.on').forEach(e=>e.classList.remove('on'));if(r){document.querySelector(`.c[data-id="${CSS.escape(r.id)}"]`)?.classList.add('on');$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem (Ctrl+V) ou o texto da consulta`;}if(r&&!isClt(r))$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem da consulta (Ctrl+V)${isInss(r)&&podeSim()?' ou mande o robô simular':''}`;$('pbarSim').hidden=!(r&&isInss(r)&&podeSim());$('pbarTxt').hidden=!!r&&!isClt(r);$('pbar').hidden=!r;mostraSel()};
+const setPasteFor=r=>{pasteFor=r;document.querySelectorAll('.c.on').forEach(e=>e.classList.remove('on'));if(r){document.querySelector(`.c[data-id="${CSS.escape(r.id)}"]`)?.classList.add('on');$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem (Ctrl+V) ou o texto da consulta`;}if(r&&!isClt(r))$('pbarT').textContent=`CPF de ${r.nome} copiado. Cole aqui a imagem da consulta (Ctrl+V)${(isInss(r)||isLei(r))&&podeSim()?' ou mande o robô simular':''}`;$('pbarSim').hidden=!(r&&(isInss(r)||isLei(r))&&podeSim());$('pbarTxt').hidden=!!r&&!isClt(r);$('pbar').hidden=!r;mostraSel()};
 $('pbarX').onclick=()=>setPasteFor(null);
 $('pbarTxt').onclick=()=>{$('bTg').click()};
 $('pbarImg').onclick=()=>{imgTarget=pasteFor;$('fileImg').click()};
@@ -1362,7 +1372,7 @@ const naTela=()=>[...$('grid').querySelectorAll('.c')];
 function mostraSel(){
   const n=sel.size?selRows().length:0,b=naTela(),m=b.filter(c=>sel.has(c.dataset.id)).length,t=$('selAll');
   $('sbar').hidden=!n||!!pasteFor;document.body.classList.toggle('temsel',!$('sbar').hidden);
-  $('sbarT').textContent=`${nfi(n)} ${n>1?'clientes selecionados':'cliente selecionado'}`;$('selTela').hidden=m===b.length;
+  $('sbarT').textContent=`${nfi(n)} ${n>1?'clientes selecionados':'cliente selecionado'}`;$('selTela').hidden=m===b.length;$('selSim').hidden=cid()!=='leilao'||!podeSim();
   if(t){t.checked=!!m&&m===b.length;t.indeterminate=m>0&&m<b.length}
 }
 const marcaSel=(c,on)=>{on?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.classList.toggle('sl',on);c.querySelector('[data-sel]').checked=on};
@@ -1373,6 +1383,10 @@ $('grid').addEventListener('change',e=>{
 });
 $('selTela').onclick=()=>{naTela().forEach(c=>marcaSel(c,true));mostraSel()};
 $('selLimpa').onclick=()=>{sel.clear();naTela().forEach(c=>marcaSel(c,false));mostraSel()};
+$('selSim').onclick=async()=>{
+  const l=selRows().filter(r=>isLei(r)&&cpf11(r.cpf)&&!simAtiva(r));if(!l.length){toast('Esses clientes já estão na fila');return}
+  const vai=async()=>{$('selSim').disabled=true;let n=0;for(const r of l)if(await pedeSim(r,true))n++;$('selSim').disabled=false;sel.clear();await olhaSims();render();toast(`${nfi(n)} ${n>1?'clientes':'cliente'} na fila do robô`)};
+  if(l.length>1)ask(`Simular ${nfi(l.length)} clientes?`,`Eles entram na fila e o robô atende um por vez${robo?.max?`, até ${robo.max} consultas por dia somando INSS e CLT`:', respeitando o limite de consultas por dia'}. O que passar do limite fica para o dia seguinte.`,vai);else vai()};
 $('selCsv').onclick=async()=>{
   const l=selRows(),cpfs=[...new Set(l.map(r=>cpf11(r.cpf)).filter(Boolean))],sem=l.filter(r=>!cpf11(r.cpf)).length;
   if(!cpfs.length){toast('Nenhum dos selecionados tem CPF');return}
