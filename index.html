@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Consig Turbo</title>
-<meta name="app-versao" content="be266b6f84">
+<meta name="app-versao" content="1870b60a05">
 <meta name="theme-color" content="#0B2A5B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
@@ -210,6 +210,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
 #dBan{width:min(980px,96vw)}.bcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:22px;align-items:start}.bcols fieldset{border:0;padding:0;margin:0 0 16px}.bcols legend{font-weight:700;font-size:14px;padding:0;margin-bottom:4px}
 .bcols label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.bcols label small{display:block;font-size:12px;color:var(--mute)}.bcols input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 .bcols .tgv label{display:block;border:0;padding:0;font-size:13px;min-height:0;cursor:auto}.bcols .tgv{gap:10px 12px}.bcols .tgv .inp{width:100%;margin-top:4px}.bcols input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.robo{display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px}.robo[hidden]{display:none}.robo>span{display:flex;gap:10px;align-items:center;flex:1 1 260px}.robo i{width:10px;height:10px;border-radius:50%;background:#8A97AB;flex:none}.robo i.on{background:#16A34A}.robo i.pa{background:#D97706}.robo small{display:block;font-size:13px;color:var(--mute)}
 #banCv{width:100%;height:auto;display:block;border-radius:10px}.obest .row{gap:8px}.obest .btn.cl{background:#fff;color:var(--acc);border-color:#fff}
 @media(max-width:760px){.bcols{grid-template-columns:minmax(0,1fr)}.bcols>div:last-child{order:-1;max-width:300px;justify-self:center}}
 #cOf{display:flex;flex-direction:column;gap:14px;flex:none}
@@ -256,6 +257,7 @@ body{--ac:196px}.vinss main{max-width:1600px}@media(min-width:901px) and (max-wi
   <div class="subs" id="subs" role="group" aria-label="Governos" hidden></div>
   <section class="gs" id="geral" hidden></section>
 
+  <div class="robo" id="roboSt" role="status" hidden></div>
   <section class="kpis" id="kpis" hidden></section>
 
   <section class="bar" id="bar" hidden>
@@ -651,8 +653,8 @@ function pinta(){
   $('subs').hidden=view.v!=='gov'||!convs.some(c=>c.g);
   $('subs').innerHTML=`<button type="button" data-sub="todos" aria-pressed="${todos}">Todos <em>${nfi(nDe('gov'))}</em></button>`+convs.filter(c=>c.g).map(c=>`<button type="button" data-sub="${esc(c.id)}" aria-pressed="${view.sub===c.id}">${esc(c.n)} <em>${nfi(nDe('gov',c.id))}</em></button>`).join('')+'<button class="add" type="button" data-novo>+ Novo governo</button>';
   if(db&&!ready&&!demo&&!falhou){['emptyBox','kpis','bar','foot','bMore','geral','subs','grid','tools'].forEach(i=>$(i).hidden=true);$('qg').hidden=true;$('nav').querySelectorAll('em').forEach(e=>e.remove());$('sub').textContent=(typeof carga==='string'&&carga)||'Carregando a base…';return}
-  if(G){procura(qg,'geral','todos','','',()=>{if(view.v==='geral')$('gL').innerHTML=geralLista()});geral();$('sub').textContent='Todos os convênios lado a lado.';['emptyBox','kpis','bar','foot','bMore'].forEach(i=>$(i).hidden=true);$('demoNote').hidden=!demo;$('grid').innerHTML='';$('grid').hidden=true;return}
-  $('grid').hidden=!rows.length;
+  $('roboSt').hidden=true;if(G){procura(qg,'geral','todos','','',()=>{if(view.v==='geral')$('gL').innerHTML=geralLista()});geral();$('sub').textContent='Todos os convênios lado a lado.';['emptyBox','kpis','bar','foot','bMore'].forEach(i=>$(i).hidden=true);$('demoNote').hidden=!demo;$('grid').innerHTML='';$('grid').hidden=true;return}
+  pintaRobo();$('grid').hidden=!rows.length;
   $('eT').textContent=todos?(convs.some(c=>c.g)?'Escolha um governo acima':'Crie o primeiro governo'):id==='clt'?'Arraste a planilha aqui':`Arraste aqui a planilha: ${cf.n}`;
   $('eP').textContent=todos?'Cada governo tem a própria lista, planilha e mensagem de WhatsApp.':`Aceita Excel (.xlsx, .xls) ou CSV. O sistema reconhece as colunas sozinho (${fieldsOf(id).slice(0,10).map(f=>f.l.toLowerCase().replace('cpf','CPF')).join(', ')} e outras) e você confere antes de importar.`;
   $('bImp2').hidden=todos;$('bDemo').hidden=id!=='clt';$('bNovo2').hidden=!todos;$('bDelConv').hidden=!id||!convs.some(c=>c.id===id)||rows.length>0;$('bClear').hidden=!id;
@@ -792,11 +794,27 @@ const ofWa=(r,x,txt)=>r.tel?`<a class="btn wa" href="https://wa.me/55${esc(r.tel
 const roboOn=()=>!!robo&&Date.now()-Date.parse(robo.em)<150000;
 // Pedido do CLT usa estado próprio (pendente_clt): só o robô 2.1 em diante sabe consultar o CLT
 const roboVelho=r=>isLei(r)&&roboOn()&&!(parseFloat(robo.versao)>=2.1);
+let ctl=null;const pausado=()=>!!ctl?.pausado;
 const naFila=s=>s?.st==='pendente'||s?.st==='pendente_clt';
-const simTxt=r=>{const s=sims[r.id];return!s?'':naFila(s)?(roboVelho(r)?'Na fila. Reabra o robô':roboOn()?(robo.limite?'Na fila. O robô bateu o limite de hoje':'Na fila do robô…'):'Na fila. Robô desligado'):s.st==='rodando'?'Simulando no Telegram…':s.st==='erro'?'Não deu certo':''};
+const simTxt=r=>{const s=sims[r.id];return!s?'':naFila(s)?(roboVelho(r)?'Na fila. Reabra o robô':pausado()?'Na fila. Robô pausado':roboOn()?(robo.limite?'Na fila. O robô bateu o limite de hoje':'Na fila do robô…'):'Na fila. Robô desligado'):s.st==='rodando'?'Simulando no Telegram…':s.st==='erro'?'Não deu certo':''};
 const simAtiva=r=>naFila(sims[r.id])||sims[r.id]?.st==='rodando';
 const podeSim=()=>!!db?.sims&&!demo;
 const mostraOf=r=>!simTxt(r)&&ofLista(r.ofs).length>0;
+// barra do robô (INSS e CLT Leilão): estado, fila e botão de pausar ou retomar
+function pintaRobo(){
+  const E=$('roboSt'),q=Object.values(sims).filter(naFila).length,ro=Object.values(sims).find(s=>s.st==='rodando'),on=roboOn(),velho=on&&!(parseFloat(robo.versao)>=2.2);
+  E.hidden=!larga(cid())||!podeSim()||!rows.length;if(E.hidden)return;
+  const f=q?`${nfi(q)} ${q>1?'clientes':'cliente'} na fila`:'Fila vazia',p=pausado();
+  const [c,t,d]=velho?['','Robô com versão antiga','Feche a janela dele e abra de novo o ROBO INSS na Área de Trabalho. '+f+'.']
+    :p?['pa',ro&&on?'Pausando: o robô termina o cliente atual e para':'Robô pausado',(ctl.motivo?ctl.motivo+' ':'')+f+'.'+(on?'':' O robô também está desligado: abra o ROBO INSS.')]
+    :!on?['','Robô desligado','Abra o ROBO INSS na Área de Trabalho do computador. '+f+'.']
+    :ro?['on','Simulando '+(ro.nome||'cliente'),f+'.']
+    :robo.limite?['pa','Códigos de hoje esgotados',f+'. O robô continua amanhã.']:['on','Robô ligado',f+'.'];
+  E.innerHTML=`<span><i class="${c}"></i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></span>${velho?'':p?'<button class="btn sm p" type="button" data-robo="0">Retomar robô</button>':on?'<button class="btn sm" type="button" data-robo="1">Pausar robô</button>':''}`;
+}
+$('roboSt').onclick=async e=>{const b=e.target.closest('[data-robo]');if(!b)return;b.disabled=true;const p=b.dataset.robo==='1',d={pausado:p,em:new Date().toISOString()};
+  try{await db.doc('config/robo_controle').set(d);ctl=d;toast(p?'Robô pausado. A fila fica guardada':'Robô retomado')}catch(x){toast('Falhou: '+(x?.message||x))}
+  pintaRobo();if(cur&&$('dCli').open)drawOf(cur);if(!digitando())render();olhaSims()};
 function ofBtn(r){
   if(simTxt(r))return`<button class="btn sm ofb" type="button" data-act="of">${esc(simTxt(r))}</button>`;
   if(r.ofs)return`<button class="btn sm ofb" type="button" data-act="of">${r.semOferta?'Sem oferta, ver consulta':'Ver resposta do bot'}</button>`;
@@ -817,7 +835,7 @@ const acLei=r=>`${telBox(r)}<span class="acts">${r.tel?`<a class="btn sm wa" hre
 function drawLei(r){
   const E=$('cOf'),l=r.ofc?.l||[],s=sims[r.id],at=simAtiva(r),pode=podeSim()&&cpf11(r.cpf);E.hidden=false;$('dCli').classList.remove('comof');
   E.innerHTML=`<div class="oh"><b>Ofertas dos bancos</b><span class="row">${r.ofc?`<span class="note">Atualizado em ${fmtDate(r.ofc.em.slice(0,10))} às ${esc(r.ofc.em.slice(11))}</span>`:''}${at?(naFila(s)?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):pode?`<button class="btn sm${l.length?'':' p'}" type="button" data-of="sim">${r.ofc||s?'Simular de novo':'Simular ofertas'}</button>`:''}<button class="btn sm${l.length?' p':''}" type="button" data-of="banner">${l.length?'Gerar banner':'Digitar ofertas'}</button></span></div>`
-  +(at?`<div class="ost" role="status">${s.st==='rodando'?'O robô está consultando os bancos no Telegram. O resultado aparece aqui sozinho, em alguns minutos.':roboVelho(r)?'Pedido guardado. O robô aberto é a versão antiga: feche a janela dele e abra de novo o ROBO INSS na Área de Trabalho.':!roboOn()?'Pedido guardado. O robô está desligado: abra o ROBO INSS na Área de Trabalho do computador. Ele atende o INSS e o CLT Leilão.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`:'')
+  +(at?`<div class="ost" role="status">${s.st==='rodando'?'O robô está consultando os bancos no Telegram. O resultado aparece aqui sozinho, em alguns minutos.':roboVelho(r)?'Pedido guardado. O robô aberto é a versão antiga: feche a janela dele e abra de novo o ROBO INSS na Área de Trabalho.':pausado()?'Pedido guardado. O robô está pausado: clique em Retomar robô, acima da lista.':!roboOn()?'Pedido guardado. O robô está desligado: abra o ROBO INSS na Área de Trabalho do computador. Ele atende o INSS e o CLT Leilão.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`:'')
   +(s?.st==='erro'?`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`:'')
   +(r.ofc?.aviso?`<div class="ost bad">Atenção: o bot respondeu com o nome ${esc(r.ofc.aviso)}, diferente do cadastro. Confira o CPF antes de ofertar.</div>`:'')
   +(l.length?`<div class="ocard">${l.map(x=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small><small><b>${esc(x.banco)}</b></small></div></div>`).join('')}</div>`:`<div class="ost">${r.semOferta?'Nenhum banco trouxe oferta na última consulta.':pode?(at?'As ofertas aparecem aqui quando a consulta terminar.':'Clique em Simular ofertas: o robô consulta o CPF em todos os bancos e preenche margem, empregador e ofertas.'):'Cole abaixo a resposta do robô ou digite as ofertas para gerar o banner.'}</div>`)
@@ -830,7 +848,7 @@ function drawOf(r){
   const row=(x,sub)=>`<div class="orow"><div><strong>${brl(x.valor)}</strong><small>${x.prazo}x de ${brl(x.parc)}${x.taxa?` · taxa ${esc(x.taxa)}%`:''}</small>${sub?`<small>${sub}</small>`:''}</div>${foraM(r,x)?'<span class="pill" style="background:#EEF1F6;color:#5B6780;white-space:nowrap">Fora do total</span>':''}</div>`;
   let h=`<div class="oh"><b>Ofertas</b><span class="row">${o?`<span class="note">Simulado em ${fmtDate(o.em.slice(0,10))} às ${esc(o.em.slice(11))}</span>`:''}${at?(s.st==='pendente'?'<button class="btn sm" type="button" data-of="cancela">Cancelar pedido</button>':''):podeSim()&&cpf11(r.cpf)?`<button class="btn sm${o?'':' p'}" type="button" data-of="sim">${o||s?'Simular de novo':'Simular ofertas'}</button>`:''}</span></div>`;
   h+=bensBox(r,1);if(o?.falha)h+=`<div class="ost bad">Este benefício não foi consultado: ${esc(o.falha)}. Clique em Simular de novo.</div>`;
-  if(at)h+=`<div class="ost" role="status">${s.st==='rodando'?'O robô está simulando este cliente no Telegram. As ofertas aparecem aqui sozinhas, em um ou dois minutos.':!roboOn()?'Pedido guardado. O robô está desligado: abra o INICIAR-OFERTAS no seu computador e ele começa por este pedido.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`;
+  if(at)h+=`<div class="ost" role="status">${s.st==='rodando'?'O robô está simulando este cliente no Telegram. As ofertas aparecem aqui sozinhas, em um ou dois minutos.':pausado()?'Pedido guardado. O robô está pausado: clique em Retomar robô, acima da lista.':!roboOn()?'Pedido guardado. O robô está desligado: abra o INICIAR-OFERTAS no seu computador e ele começa por este pedido.':robo.limite?'Pedido guardado. O robô já fez o limite de consultas de hoje.':'Na fila. O robô atende um cliente por vez.'}</div>`;
   if(s?.st==='erro')h+=`<div class="ost bad">A última simulação não deu certo: ${esc(s.err||'sem resposta do bot')}</div>`;
   if(o?.aviso)h+=`<div class="ost bad">Atenção: o bot respondeu com o nome ${esc(o.aviso)}, diferente do cadastro. Confira o CPF antes de ofertar.</div>`;
   const pl=partes(r).l;
@@ -862,7 +880,7 @@ async function pedeSim(r,quieto){
 async function olhaSims(){
   if(simBusy||!db?.sims||demo||!ready)return;simBusy=true;clearTimeout(simT);
   try{
-    const a=await db.sims(),antes=JSON.stringify([sims,roboOn()]);robo=a.find(x=>x.id==='robo_status')?.data||null;
+    const foto=()=>JSON.stringify([sims,roboOn(),ctl,robo?.limite,robo?.versao]),a=await db.sims(),antes=foto();robo=a.find(x=>x.id==='robo_status')?.data||null;ctl=a.find(x=>x.id==='robo_controle')?.data||null;
     const novo={};await puxaIds(a.filter(x=>x.id.startsWith('sim_')).map(x=>x.id.slice(4)));
     for(const x of a){if(!x.id.startsWith('sim_'))continue;const id=x.id.slice(4),r=all.find(y=>y.id===id);
       if(x.data.st!=='pronto'){novo[id]=x.data;continue}
@@ -872,7 +890,7 @@ async function olhaSims(){
       const nB=x.data.bens?.length>1?x.data.bens.length:0;if(!nB&&r.bens){r.bens=null;delete r.bi}const p=nB?{ok:true}:await aplicaInss(r,x.data.txt);if(nB)await aplicaBens(r,x.data.bens);await db.doc('config/'+x.id).delete();
       const m=ofLista(r.ofs)[0];toast(`${(r.nome||'Cliente').split(' ')[0]}: ${nB?`${nB} benefícios. No que está aberto, `:''}${m?'total de '+brl(r.liberado):p.ok?'consulta pronta, sem oferta':'o bot respondeu algo diferente, confira'}`);
       delete sims[id];redesenha(r)}
-    sims=novo;if(JSON.stringify([sims,roboOn()])!==antes){if(cur&&$('dCli').open)drawOf(cur);if(!digitando())render()}
+    sims=novo;if(foto()!==antes){pintaRobo();if(cur&&$('dCli').open)drawOf(cur);if(!digitando())render()}
   }catch(e){}
   simBusy=false;simT=setTimeout(olhaSims,Object.values(sims).some(x=>x.st!=='erro')?4000:30000);
 }
@@ -1386,7 +1404,7 @@ $('selLimpa').onclick=()=>{sel.clear();naTela().forEach(c=>marcaSel(c,false));mo
 $('selSim').onclick=async()=>{
   const l=selRows().filter(r=>isLei(r)&&cpf11(r.cpf)&&!simAtiva(r));if(!l.length){toast('Esses clientes já estão na fila');return}
   const vai=async()=>{$('selSim').disabled=true;let n=0;for(const r of l)if(await pedeSim(r,true))n++;$('selSim').disabled=false;sel.clear();await olhaSims();render();toast(`${nfi(n)} ${n>1?'clientes':'cliente'} na fila do robô`)};
-  if(l.length>1)ask(`Simular ${nfi(l.length)} clientes?`,`Eles entram na fila e o robô atende um por vez${robo?.max?`, até ${robo.max} consultas por dia somando INSS e CLT`:', respeitando o limite de consultas por dia'}. O que passar do limite fica para o dia seguinte.`,vai);else vai()};
+  if(l.length>1)ask(`Simular ${nfi(l.length)} clientes?`,`Eles entram na fila e o robô atende um por vez. São até 10 simulações por código de parceiro, e ele troca de código sozinho. Você pode pausar e retomar quando quiser.`,vai);else vai()};
 $('selCsv').onclick=async()=>{
   const l=selRows(),cpfs=[...new Set(l.map(r=>cpf11(r.cpf)).filter(Boolean))],sem=l.filter(r=>!cpf11(r.cpf)).length;
   if(!cpfs.length){toast('Nenhum dos selecionados tem CPF');return}
